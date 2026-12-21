@@ -15,16 +15,26 @@ import {
   ChevronRight,
 } from "lucide-react";
 
+const ICON_MAP = {
+  Rocket,
+  Briefcase,
+  Settings,
+  TrendingUp,
+  Target,
+  Zap,
+} as const;
+
+type IconName = keyof typeof ICON_MAP;
 type CategoryId = "programs" | "services" | "ops";
 
-interface ChallengeOption {
+export interface HomeSolutionsChallenge {
   id: string;
   problemPrompt: string;
   resolutionText: string;
   solutionName: string;
   solutionDescription: string;
   pillars: {
-    icon: typeof TrendingUp;
+    iconName: IconName;
     label: string;
     detail: string;
   }[];
@@ -32,12 +42,12 @@ interface ChallengeOption {
   href: string;
 }
 
-interface FocusCategory {
+export interface HomeSolutionsCategory {
   id: CategoryId;
   title: string;
   problemPrompt: string;
   calloutText: string;
-  icon: typeof Rocket;
+  iconName: IconName;
   themeColor: string;
   themeBg: string;
   themeBorder: string;
@@ -47,303 +57,17 @@ interface FocusCategory {
   pillText: string;
   btnBg: string;
   btnHover: string;
-  challenges: ChallengeOption[];
+  challenges: HomeSolutionsChallenge[];
 }
 
-const CATEGORIES: FocusCategory[] = [
-  // ════════════════════════════════════════════════════════════════════════
-  // 1. PROGRAMS (PINK THEME #FA0F9C)
-  // ════════════════════════════════════════════════════════════════════════
-  {
-    id: "programs",
-    title: "Programs",
-    problemPrompt: "Struggling to scale your GTM growth?",
-    calloutText: "For this — check our Programs",
-    icon: Rocket,
-    themeColor: "#FA0F9C",
-    themeBg: "bg-pink-50/60",
-    themeBorder: "border-pink-300",
-    activeCardBg: "bg-pink-50/40",
-    activeCardBorder: "border-[#FA0F9C]",
-    pillBg: "bg-pink-100 text-[#FA0F9C]",
-    pillText: "text-[#FA0F9C]",
-    btnBg: "bg-[#FA0F9C]",
-    btnHover: "hover:bg-[#D80D85]",
-    challenges: [
-      {
-        id: "ignite",
-        problemPrompt:
-          "Need a live transacting listing in 30 days without dev drag?",
-        resolutionText: "Resolved by: Ignite Marketplace Activation",
-        solutionName: "Ignite Marketplace Activation Program",
-        solutionDescription:
-          "A turnkey 30-day program to launch your cloud marketplace listing with zero developer drag, pre-configured CPPO pricing rails, and 100% co-sell compliance.",
-        pillars: [
-          {
-            icon: TrendingUp,
-            label: "Accelerate revenue growth",
-            detail: "Live transacting listing in 30 days flat",
-          },
-          {
-            icon: Target,
-            label: "Enter new buyer markets",
-            detail: "Pre-configured CPPO private offer rails",
-          },
-          {
-            icon: Zap,
-            label: "Zero developer homework",
-            detail: "Full portal verification & compliance handled",
-          },
-        ],
-        ctaText: "Explore Ignite Program",
-        href: "/solutions/growth-programs#ignite",
-      },
-      {
-        id: "supernova",
-        problemPrompt:
-          "Live on cloud, but need active pipeline, reps & $300K+ in MDF grants?",
-        resolutionText: "Resolved by: SuperNova Co-Sell Flagship",
-        solutionName: "SuperNova Co-Sell Flagship Program",
-        solutionDescription:
-          "We embed directly inside your GTM team as fractional operators to register ACE deals with regional cloud reps and capture up to $300K+ in hyperscaler MDF grants.",
-        pillars: [
-          {
-            icon: TrendingUp,
-            label: "Weekly ACE deal flow",
-            detail: "Direct deal registrations with cloud reps",
-          },
-          {
-            icon: Target,
-            label: "Unlock $300K+ in MDF",
-            detail: "Hyperscaler-funded cash marketing grants",
-          },
-          {
-            icon: Zap,
-            label: "Field battlecard kit",
-            detail: "Customer-ready decks cloud sellers pitch",
-          },
-        ],
-        ctaText: "Explore SuperNova Flagship",
-        href: "/solutions/growth-programs#supernova",
-      },
-      {
-        id: "novax",
-        problemPrompt:
-          "Scaling on one cloud, need multi-cloud parity across AWS, Azure, GCP?",
-        resolutionText: "Resolved by: NovaX Multi-Cloud Global Scale",
-        solutionName: "NovaX Multi-Cloud Global Scale Program",
-        solutionDescription:
-          "Scale enterprise deals simultaneously across AWS, Microsoft Azure, and GCP while tapping into enterprise EDP and MACC commit drawdown budgets.",
-        pillars: [
-          {
-            icon: TrendingUp,
-            label: "Unified 3-cloud engine",
-            detail: "Simultaneous field motions across all 3 clouds",
-          },
-          {
-            icon: Target,
-            label: "Commit drawdowns (EDP)",
-            detail: "Tap into enterprise EDP & MACC budgets",
-          },
-          {
-            icon: Zap,
-            label: "Top-tier GSI alliances",
-            detail: "Joint pipeline with System Integrators",
-          },
-        ],
-        ctaText: "Explore NovaX Multi-Cloud",
-        href: "/solutions/growth-programs#novax",
-      },
-    ],
-  },
-
-  // ════════════════════════════════════════════════════════════════════════
-  // 2. SERVICES (BLUE THEME #008BF8)
-  // ════════════════════════════════════════════════════════════════════════
-  {
-    id: "services",
-    title: "Services",
-    problemPrompt: "Missing the expertise to execute?",
-    calloutText: "For this — check our Services",
-    icon: Briefcase,
-    themeColor: "#008BF8",
-    themeBg: "bg-sky-50/60",
-    themeBorder: "border-sky-300",
-    activeCardBg: "bg-sky-50/40",
-    activeCardBorder: "border-[#008BF8]",
-    pillBg: "bg-sky-100 text-[#008BF8]",
-    pillText: "text-[#008BF8]",
-    btnBg: "bg-[#008BF8]",
-    btnHover: "hover:bg-[#0070D4]",
-    challenges: [
-      {
-        id: "pdmaas",
-        problemPrompt:
-          "Our internal AEs don't know how to navigate cloud reps or ACE portals?",
-        resolutionText: "Resolved by: Partner Development Manager (PDM)",
-        solutionName: "Partner Development Manager as a Service (PDM)",
-        solutionDescription:
-          "Embed an ex-hyperscaler partner development manager directly into your team to qualify opportunities, navigate cloud reps, and accelerate co-sell velocity.",
-        pillars: [
-          {
-            icon: TrendingUp,
-            label: "3x Co-sell deal velocity",
-            detail: "Lead qualification & weekly pipeline syncs",
-          },
-          {
-            icon: Target,
-            label: "Direct cloud rep alignment",
-            detail: "Active syncs with regional account sellers",
-          },
-          {
-            icon: Zap,
-            label: "Zero AE admin drag",
-            detail: "We handle ACE admin so your AEs just sell",
-          },
-        ],
-        ctaText: "Explore PDM Service",
-        href: "/solutions/fractional-talent#pdmaas",
-      },
-      {
-        id: "pmmaas",
-        problemPrompt:
-          "Cloud sales reps don't pitch us because we lack joint narrative battlecards?",
-        resolutionText: "Resolved by: Partner Marketing Manager (PMM)",
-        solutionName: "Partner Marketing Manager as a Service (PMM)",
-        solutionDescription:
-          "Hyperscaler reps ignore generic decks. We craft cloud-native narrative battlecards and win approved cash marketing grants that drive inbound pipeline.",
-        pillars: [
-          {
-            icon: TrendingUp,
-            label: "Seller battlecards",
-            detail: "High-impact 1-pagers with trigger criteria",
-          },
-          {
-            icon: Target,
-            label: "Funded cash MDF grants",
-            detail: "Approved hyperscaler grant awards won",
-          },
-          {
-            icon: Zap,
-            label: "Joint event packages",
-            detail: "Cloud-sponsored co-marketing campaigns",
-          },
-        ],
-        ctaText: "Explore PMM Service",
-        href: "/solutions/fractional-talent#pmmaas",
-      },
-      {
-        id: "palaas",
-        problemPrompt:
-          "Need executive boardroom leadership for cloud QBRs & strategic GSI alliances?",
-        resolutionText: "Resolved by: Partner Alliance Leader (PAL)",
-        solutionName: "Partner Alliance Leader as a Service (PAL)",
-        solutionDescription:
-          "Senior executive boardroom leadership to author and lead cloud QBRs, negotiate Premier partner tier upgrades, and formalize strategic GSI alliances.",
-        pillars: [
-          {
-            icon: TrendingUp,
-            label: "Premier tier progression",
-            detail: "Roadmap to top differentiated partner status",
-          },
-          {
-            icon: Target,
-            label: "Executive cloud QBRs",
-            detail: "Author & lead reviews with cloud GMs",
-          },
-          {
-            icon: Zap,
-            label: "GSI practice alignment",
-            detail: "Build joint pipeline with top consultancies",
-          },
-        ],
-        ctaText: "Explore PAL Service",
-        href: "/solutions/fractional-talent#palaas",
-      },
-    ],
-  },
-
-  // ════════════════════════════════════════════════════════════════════════
-  // 3. GTM & OPS (EMERALD GREEN THEME #10B981)
-  // ════════════════════════════════════════════════════════════════════════
-  {
-    id: "ops",
-    title: "GTM & Ops",
-    problemPrompt: "Need better GTM infrastructure?",
-    calloutText: "For this — check our GTM & Ops",
-    icon: Settings,
-    themeColor: "#10B981",
-    themeBg: "bg-emerald-50/60",
-    themeBorder: "border-emerald-300",
-    activeCardBg: "bg-emerald-50/40",
-    activeCardBorder: "border-[#10B981]",
-    pillBg: "bg-emerald-100 text-emerald-800",
-    pillText: "text-emerald-700",
-    btnBg: "bg-[#10B981]",
-    btnHover: "hover:bg-[#059669]",
-    challenges: [
-      {
-        id: "prmaas",
-        problemPrompt:
-          "Losing revenue attribution & lack automated IaC/Terraform tagging?",
-        resolutionText: "Resolved by: Partner Revenue Measurement (PRM · Free)",
-        solutionName: "Partner Revenue Measurement (PRM · Free)",
-        solutionDescription:
-          "Prevent deal leakage permanently with architecture-aware tagging, native Terraform modules, and automated CRM-to-Cloud deal attribution.",
-        pillars: [
-          {
-            icon: TrendingUp,
-            label: "100% Attribution",
-            detail: "Zero deal leakage across all partner channels",
-          },
-          {
-            icon: Target,
-            label: "Turnkey IaC code",
-            detail: "Native Terraform, CDK & CloudFormation",
-          },
-          {
-            icon: Zap,
-            label: "100% Free engagement",
-            detail: "Complimentary setup to ensure compliance",
-          },
-        ],
-        ctaText: "Explore PRM Infrastructure",
-        href: "/solutions/systems-ops#prmaas",
-      },
-      {
-        id: "pcmaas",
-        problemPrompt:
-          "AWS Partner Central unified console transition is breaking our IAM/SSO?",
-        resolutionText: "Resolved by: Partner Central Migration (PCM · Free)",
-        solutionName: "Partner Central Migration as a Service (PCM)",
-        solutionDescription:
-          "Zero-disruption AWS Partner Central cutover with full IAM, SSO, and Entra ID permission mapping, eliminating duplicate registration risks.",
-        pillars: [
-          {
-            icon: TrendingUp,
-            label: "Zero downtime for reps",
-            detail: "Seamless console cutover for all sales reps",
-          },
-          {
-            icon: Target,
-            label: "Permission parity",
-            detail: "Marketplace & Partner console alignment",
-          },
-          {
-            icon: Zap,
-            label: "100% Free runbooks",
-            detail: "Turnkey IAM & Entra ID configuration",
-          },
-        ],
-        ctaText: "Explore PCM Migration",
-        href: "/solutions/systems-ops#pcmaas",
-      },
-    ],
-  },
-];
+export interface HomeSolutionsHubData {
+  headline: string;
+  subtitle: string;
+  categories: HomeSolutionsCategory[];
+}
 
 /* ── REUSABLE TOP-RIGHT WATERMARK (UNIFORM -26deg TILT ACROSS ALL 3 CATEGORIES) ── */
-function CategoryWatermark({
+export function CategoryWatermark({
   categoryId,
   themeColor,
 }: {
@@ -585,14 +309,21 @@ function CategoryWatermark({
   );
 }
 
-export default function SolutionsHub() {
+export default function SolutionsHub({
+  data,
+}: {
+  data?: HomeSolutionsHubData | null;
+}) {
   // Step 1: Category chosen (null = initial closed state)
   const [selectedCatId, setSelectedCatId] = useState<CategoryId | null>(null);
 
   // Step 2: Specific challenge chosen (null = Ghost section on right until clicked)
   const [selectedChallengeId, setSelectedChallengeId] = useState<string | null>(null);
 
-  const activeCategory = CATEGORIES.find((c) => c.id === selectedCatId);
+  if (!data) return null;
+
+  const categories = data.categories || [];
+  const activeCategory = categories.find((c) => c.id === selectedCatId);
 
   const activeChallenge =
     activeCategory?.challenges.find((ch) => ch.id === selectedChallengeId) || null;
@@ -613,18 +344,18 @@ export default function SolutionsHub() {
       {/* ─── 1. SECTION HEADER ─── */}
       <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-10 space-y-3">
         <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-black tracking-tight text-slate-900 leading-[1.14]">
-          What&apos;s holding your GTM growth back?
+          {data.headline}
         </h2>
         <p className="text-base sm:text-lg text-slate-600 leading-relaxed font-normal max-w-2xl mx-auto">
-          Click your challenge below to reveal your tailored operational roadmap.
+          {data.subtitle}
         </p>
       </div>
 
       {/* ─── 2. STAGE 1: 3 CATEGORY FOCUS CARDS (3D DEPTH · NO JITTER/MOVEMENT) ─── */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 mb-8 sm:mb-10">
-        {CATEGORIES.map((cat) => {
+        {categories.map((cat) => {
           const isActive = selectedCatId === cat.id;
-          const Icon = cat.icon;
+          const Icon = ICON_MAP[cat.iconName] || Rocket;
 
           return (
             <button
@@ -856,7 +587,10 @@ export default function SolutionsHub() {
                   }}
                   className="flex h-14 w-14 items-center justify-center rounded-2xl border-2 shadow-2xs"
                 >
-                  <activeCategory.icon className="w-7 h-7 stroke-[1.8]" />
+                  {(() => {
+                    const ActiveCatIcon = ICON_MAP[activeCategory.iconName] || Rocket;
+                    return <ActiveCatIcon className="w-7 h-7 stroke-[1.8]" />;
+                  })()}
                 </div>
 
                 <div className="space-y-1.5 max-w-sm">
@@ -870,23 +604,17 @@ export default function SolutionsHub() {
               </div>
             </div>
           ) : (
-            /* ── REVEALED SOLUTION SPEC CARD ── */
+            /* ── REVEALED SOLUTION SPEC CARD (WATERMARK REMOVED, TEXT EXPANDED ACROSS CARD) ── */
             <div
               style={{
                 borderColor: `${activeCategory.themeColor}35`,
               }}
               className="lg:col-span-7 rounded-3xl p-7 sm:p-8 lg:p-9 bg-gradient-to-br from-white via-white to-slate-50/60 border-2 shadow-[0_4px_0_#cbd5e1,0_16px_36px_rgba(15,23,42,0.07)] flex flex-col justify-between relative overflow-hidden min-h-[460px] lg:h-[510px]"
             >
-              {/* Top-Right Category Watermark */}
-              <CategoryWatermark
-                categoryId={activeCategory.id}
-                themeColor={activeCategory.themeColor}
-              />
-
-              {/* Content Container (Layered above watermark) */}
+              {/* Content Container (Full-width across card) */}
               <div className="space-y-4 sm:space-y-5 relative z-10 w-full">
-                {/* Title & Description (Bigger, Clearer Typography, constrained width so watermark breathes in top-right) */}
-                <div className="space-y-2.5 max-w-sm sm:max-w-md lg:max-w-[480px]">
+                {/* Title & Description (Full width across page) */}
+                <div className="space-y-2.5 w-full">
                   <h3 className="text-2xl sm:text-3xl lg:text-[34px] font-black text-slate-900 tracking-tight leading-tight">
                     {activeChallenge.solutionName}
                   </h3>
@@ -898,7 +626,7 @@ export default function SolutionsHub() {
                 {/* 3 Action Items & Deliverables (Clean 3-Column Layout from Reference Image) */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4 pt-3 sm:pt-4 w-full">
                   {activeChallenge.pillars.map((p, idx) => {
-                    const PillarIcon = p.icon;
+                    const PillarIcon = ICON_MAP[p.iconName] || TrendingUp;
 
                     return (
                       <div

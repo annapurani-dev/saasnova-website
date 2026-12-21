@@ -191,19 +191,19 @@ export default function SolutionDetailSection({
                       </span>
                     )}
                     {logosToRender.length > 0 && (
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-3">
                         {logosToRender.map((cloud) => (
                           <span
                             key={cloud}
                             title={CLOUD_LOGO_META[cloud].title}
-                            className="icon-3d inline-flex items-center justify-center h-7 px-2.5 rounded-lg"
+                            className="inline-flex items-center justify-center transition-transform hover:scale-110"
                           >
                             <Image
                               src={CLOUD_LOGO_META[cloud].src}
                               alt={CLOUD_LOGO_META[cloud].alt}
-                              width={16}
-                              height={16}
-                              className="h-3 w-auto object-contain"
+                              width={cloud === "aws" ? 32 : 22}
+                              height={cloud === "aws" ? 20 : 22}
+                              className={cloud === "aws" ? "h-4.5 w-auto object-contain" : "h-4 w-auto object-contain"}
                             />
                           </span>
                         ))}
@@ -474,19 +474,19 @@ export default function SolutionDetailSection({
                     {badgeText}
                   </div>
                   {logosToRender.length > 0 && (
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-3">
                       {logosToRender.map((cloud) => (
                         <span
                           key={cloud}
                           title={CLOUD_LOGO_META[cloud].title}
-                          className="icon-3d inline-flex items-center justify-center h-7 px-2.5 rounded-lg"
+                          className="inline-flex items-center justify-center transition-transform hover:scale-110"
                         >
                           <Image
                             src={CLOUD_LOGO_META[cloud].src}
                             alt={CLOUD_LOGO_META[cloud].alt}
-                            width={16}
-                            height={16}
-                            className="h-3 w-auto object-contain"
+                            width={cloud === "aws" ? 32 : 22}
+                            height={cloud === "aws" ? 20 : 22}
+                            className={cloud === "aws" ? "h-4.5 w-auto object-contain" : "h-4 w-auto object-contain"}
                           />
                         </span>
                       ))}

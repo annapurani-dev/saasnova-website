@@ -43,3 +43,15 @@ next-env.d.ts
 # local scratch scripts & private docs
 /scratch/
 Saas Nova Website SOW.pdf
+
+# local HTML review exports & preview generator
+/*.html
+/build_all_reviews.py
+
+# generated prisma client (regenerated via postinstall / build)
+/src/generated/prisma/
+
+# AWS CDK chatbot infra build artifacts
+/infra/node_modules/
+/infra/cdk.out/
+/infra/dist/

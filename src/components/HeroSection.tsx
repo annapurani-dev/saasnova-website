@@ -5,6 +5,9 @@ import Link from "next/link";
 import { ArrowRight, Calendar, Play, X, ShieldCheck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import type { WebsitePageContent } from "@/types/admin";
+import { briefingEmbedUrl } from "@/lib/youtube";
+
 const CALENDLY =
   "https://calendly.com/jen-saasnova/founder-strategy-session-scale-your-gtm-via-aws";
 
@@ -35,7 +38,29 @@ const CLOUD_BOXES = [
   },
 ];
 
-export default function HeroSection() {
+interface HeroCloudLogo {
+  id?: string;
+  name?: string;
+  label?: string;
+  src?: string;
+  logo?: string;
+}
+
+interface HeroSectionProps {
+  pageContent?: WebsitePageContent | null;
+  cloudLogos?: HeroCloudLogo[];
+}
+
+export default function HeroSection({ pageContent, cloudLogos }: HeroSectionProps) {
+  const briefingSrc = briefingEmbedUrl(pageContent?.heroSecondaryCtaLink);
+  const displayCloudLogos =
+    cloudLogos && cloudLogos.length > 0
+      ? cloudLogos.map((item, idx) => ({
+          id: item.id || `cloud-${idx}`,
+          label: item.label || item.name || "Cloud Partner",
+          logo: item.logo || item.src || "/aws-logo.png",
+        }))
+      : CLOUD_BOXES;
   const [isPlaying, setIsPlaying] = useState(false);
   const [isRendered, setIsRendered] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
@@ -77,7 +102,7 @@ export default function HeroSection() {
   return (
     <section
       id="hero"
-      className="relative w-full overflow-hidden bg-transparent text-slate-900 pt-3 sm:pt-4 lg:pt-6 pb-2 sm:pb-4 lg:pb-6 min-h-[560px] lg:h-[calc(100vh-96px)] lg:max-h-[780px] flex flex-col justify-center scroll-mt-28 lg:scroll-mt-32 select-none"
+      className="hidden lg:flex relative w-full overflow-hidden bg-transparent text-slate-900 pt-6 pb-6 h-[calc(100vh-62px)] flex-col justify-center scroll-mt-32 select-none"
     >
       {/* ── 2. MAIN 2-COLUMN STAGE (Left: Headline, Cloud Boxes, Copy, CTAs | Right: Grounded Cutout & Spotlight) ── */}
       <div className="relative z-20 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col justify-center flex-1">
@@ -86,56 +111,78 @@ export default function HeroSection() {
           {/* Left Column: Dominant Headline → Cloud Logos → Description → Single-Row CTAs */}
           <div className="w-full max-w-xl lg:max-w-[56%] space-y-4 sm:space-y-4.5 text-left pointer-events-auto lg:self-center lg:py-4">
 
-            {/* Dominant Headline (Directly in Left Column) */}
+            {/* Dominant Headline (DB-driven from site_pages) */}
             <h1 className="type-display text-slate-900 text-3xl sm:text-4xl md:text-[44px] lg:text-[46px] xl:text-[52px] font-black tracking-tight leading-[1.08]">
-              The World&apos;s First{" "}
-              <span className="text-gradient">Operator-Led</span>{" "}
-              <br />
-              GTM Execution Engine
+              {pageContent?.heroTitle ? (
+                pageContent.heroTitle.includes("Operator-led") ? (
+                  <>
+                    The <span className="text-gradient">Operator-led</span>{" "}
+                    {pageContent.heroTitle.replace(/^The\s+Operator-led\s*/i, "")}
+                  </>
+                ) : (
+                  pageContent.heroTitle
+                )
+              ) : (
+                <>
+                  The <span className="text-gradient">Operator-led</span> GTM{" "}
+                  <br />
+                  Execution Engine for SaaS ISVs
+                </>
+              )}
             </h1>
 
-            {/* 3 Separate Square Cloud Logo Boxes */}
-            <div className="flex items-center gap-2.5 pt-0.5 pb-0.5">
-              {CLOUD_BOXES.map((cloud) => (
+            {/* Cloud Partner Logos (Visible directly, prominent size, without surrounding boxes) */}
+            <div className="flex items-center gap-7 sm:gap-8 pt-1.5 pb-1">
+              {displayCloudLogos.map((cloud) => (
                 <div
                   key={cloud.id}
                   title={cloud.label}
-                  className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-xl border border-slate-200/90 bg-white shadow-xs transition-all hover:bg-slate-50 hover:border-slate-300 hover:scale-105"
+                  className="flex items-center justify-center transition-transform hover:scale-110"
                 >
                   <Image
                     src={cloud.logo}
                     alt={cloud.label}
-                    width={cloud.width}
-                    height={cloud.height}
+                    width={cloud.logo.includes("aws") ? 56 : 40}
+                    height={cloud.logo.includes("aws") ? 36 : 40}
                     style={{ width: "auto" }}
-                    className={cloud.className}
+                    className={
+                      cloud.logo.includes("aws")
+                        ? "h-8 sm:h-9 w-auto object-contain"
+                        : "h-7 sm:h-8 w-auto object-contain"
+                    }
                   />
                 </div>
               ))}
             </div>
 
             {/* Lead Paragraph */}
-            <p className="type-lead text-slate-600 text-sm sm:text-base lg:text-[15.5px] leading-relaxed max-w-xl">
-              Scale your SaaS across AWS, Azure, and Google Cloud with dedicated
-              fractional operators. We run co-sell, partner development, and
-              marketplace motions so your listing becomes real pipeline and revenue.
+            <p className="type-lead text-slate-600 text-sm sm:text-base lg:text-[16px] leading-relaxed max-w-xl">
+              {pageContent?.heroSubtitle ||
+                "We run your co-sell, partner and Marketplace work as hands-on operators, to turn your cloud listing into pipeline."}
             </p>
 
-            {/* Balanced Single-Row CTAs (Original Website Primary & Secondary Color System) */}
+            {/* Balanced Single-Row CTAs */}
             <div className="flex flex-col sm:flex-row flex-wrap lg:flex-nowrap items-stretch sm:items-center gap-3 pt-1">
-              {/* ── Primary CTA (Original Live Site Vivid Pink Gradient) ── */}
               <Link
-                href={CALENDLY}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={pageContent?.heroCtaLink || CALENDLY}
+                target={
+                  (pageContent?.heroCtaLink || CALENDLY).startsWith("http")
+                    ? "_blank"
+                    : undefined
+                }
+                rel={
+                  (pageContent?.heroCtaLink || CALENDLY).startsWith("http")
+                    ? "noopener noreferrer"
+                    : undefined
+                }
                 className="group inline-flex items-center justify-center gap-2.5 rounded-full px-5.5 h-[48px] text-sm sm:text-[14.5px] font-extrabold text-white whitespace-nowrap cursor-pointer bg-gradient-to-r from-[#FA0F9C] to-[#C8008A] shadow-[0_4px_18px_rgba(250,15,156,0.32),inset_0_1px_0_rgba(255,255,255,0.2)] hover:shadow-[0_8px_26px_rgba(250,15,156,0.45)] hover:-translate-y-0.5 active:scale-[0.98] transition-all shrink-0"
               >
                 <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Book a 30-min Strategy Session</span>
+                <span>{pageContent?.heroCtaText || "Book a 30-min Strategy Session"}</span>
                 <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
               </Link>
 
-              {/* ── Secondary CTA (Original Live Site Brand Blue Glass Tint) ── */}
+              {/* Secondary CTA */}
               <button
                 id="hero-video-trigger"
                 type="button"
@@ -153,7 +200,9 @@ export default function HeroSection() {
                 </span>
 
                 <span className="hero-video-text text-xs sm:text-sm font-bold text-[#008BF8] whitespace-nowrap tracking-tight">
-                  {isPlaying ? "Close Executive Briefing" : "Watch Executive Briefing"}
+                  {isPlaying
+                    ? "Close Executive Briefing"
+                    : pageContent?.heroSecondaryCtaText || "Watch Executive Briefing"}
                 </span>
               </button>
             </div>
@@ -201,7 +250,12 @@ export default function HeroSection() {
               {/* The Cutout Image with Natural Theatrical Drop Shadow */}
               <div className="relative flex items-end">
                 <Image
-                  src="/jen-cutout.png"
+                  src={
+                    pageContent?.heroImageUrl &&
+                    pageContent.heroImageUrl !== "/hero-graphic.png"
+                      ? pageContent.heroImageUrl
+                      : "/jen-cutout.png"
+                  }
                   alt="Jen Dawson - Principal Go-To-Market Lead at SaaSNova"
                   width={800}
                   height={800}
@@ -222,8 +276,8 @@ export default function HeroSection() {
               <div className="relative aspect-video w-full max-w-[560px] rounded-2xl overflow-hidden border border-slate-200/90 bg-black shadow-[0_24px_60px_rgba(15,23,42,0.2)]">
                 <iframe
                   id="hero-video-iframe"
-                  src={isPlaying ? "https://www.youtube.com/embed/x75hrIBKPj8?autoplay=1&rel=0&modestbranding=1" : ""}
-                  data-src="https://www.youtube.com/embed/x75hrIBKPj8?autoplay=1&rel=0&modestbranding=1"
+                  src={isPlaying ? briefingSrc : ""}
+                  data-src={briefingSrc}
                   title="SaaSNova Executive Briefing"
                   referrerPolicy="strict-origin-when-cross-origin"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"

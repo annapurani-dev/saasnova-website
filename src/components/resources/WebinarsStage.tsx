@@ -3,10 +3,14 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Play, Video, CheckCircle2, ExternalLink, Clock } from "lucide-react";
-import { WEBINARS, WebinarItem } from "./resourcesData";
+import type { WebinarItem } from "./resourcesData";
 
-export default function WebinarsStage() {
-  const [activeWebinar, setActiveWebinar] = useState<WebinarItem>(WEBINARS[0]);
+interface WebinarsStageProps {
+  webinars: WebinarItem[];
+}
+
+export default function WebinarsStage({ webinars }: WebinarsStageProps) {
+  const [activeWebinar, setActiveWebinar] = useState<WebinarItem>(webinars[0]);
 
   return (
     <div className="space-y-10">
@@ -62,11 +66,11 @@ export default function WebinarsStage() {
       {/* All Sessions Grid */}
       <div className="max-w-5xl mx-auto space-y-4">
         <h4 className="text-lg font-black text-slate-900 tracking-tight border-b border-slate-200/90 pb-2">
-          All Masterclass Sessions ({WEBINARS.length})
+          All Masterclass Sessions ({webinars.length})
         </h4>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {WEBINARS.map((w) => {
+          {webinars.map((w) => {
             const isSelected = activeWebinar.id === w.id;
             return (
               <button

@@ -9,14 +9,27 @@ export default function NewsletterStage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) return;
     setIsSubmitting(true);
-    setTimeout(() => {
+    try {
+      const res = await fetch("/api/subscribers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email,
+          sourcePage: "Resources Newsletter",
+          pageUri: typeof window !== "undefined" ? window.location.href : undefined,
+        }),
+      });
+      if (res.ok) {
+        setIsSubmitted(true);
+        setEmail("");
+      }
+    } finally {
       setIsSubmitting(false);
-      setIsSubmitted(true);
-    }, 700);
+    }
   };
 
   return (

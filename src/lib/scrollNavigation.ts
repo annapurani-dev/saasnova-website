@@ -19,6 +19,15 @@ export function normalizeSectionHash(rawHash: string): string {
   return HASH_ALIAS_MAP[cleaned] || cleaned;
 }
 
+/** Mobile layouts render their copy of a section as `m-<id>`; return whichever one is displayed. */
+export function findVisibleSection(id: string): HTMLElement | null {
+  if (!id) return null;
+  const candidates = [document.getElementById(id), document.getElementById(`m-${id}`)].filter(
+    (el): el is HTMLElement => Boolean(el)
+  );
+  return candidates.find((el) => el.getClientRects().length > 0) || candidates[0] || null;
+}
+
 export function scrollToSectionId(
   rawId: string,
   options?: {
@@ -60,8 +69,7 @@ export function scrollToSectionId(
     return true;
   }
 
-  const sectionEl =
-    document.getElementById(id) || document.getElementById(rawId.replace(/^#/, ""));
+  const sectionEl = findVisibleSection(id) || findVisibleSection(rawId.replace(/^#/, ""));
   if (!sectionEl) return false;
 
   const headerEl = document.querySelector("header");
@@ -84,9 +92,11 @@ export function scrollToSectionId(
   return true;
 }
 
+/** `fallbackSectionId` is scrolled to when the hash id itself has no element (tab ids like `#ignite`); its `-detail` child wins when visible. */
 export function useSolutionHashNavigation<T extends string>(
   validIds: readonly T[],
-  setActiveId: (id: T) => void
+  setActiveId: (id: T) => void,
+  fallbackSectionId?: string
 ) {
   useEffect(() => {
     const validSet = new Set<string>(validIds);
@@ -99,11 +109,12 @@ export function useSolutionHashNavigation<T extends string>(
 
       let attempts = 0;
       const attemptScroll = () => {
-        const scrolled = scrollToSectionId(id, {
-          behavior: "smooth",
-          updateHash: false,
-          notifySelection: false,
-        });
+        const opts = { behavior: "smooth" as const, updateHash: false, notifySelection: false };
+        const scrolled =
+          scrollToSectionId(id, opts) ||
+          (!!fallbackSectionId &&
+            (scrollToSectionId(`${fallbackSectionId}-detail`, opts) ||
+              scrollToSectionId(fallbackSectionId, opts)));
         if (!scrolled && attempts < 5) {
           attempts += 1;
           window.setTimeout(attemptScroll, 80);
@@ -164,5 +175,5 @@ export function useSolutionHashNavigation<T extends string>(
       window.removeEventListener("solution-section-change", onSectionEvent);
       document.removeEventListener("click", onDocumentClick, true);
     };
-  }, [validIds, setActiveId]);
+  }, [validIds, setActiveId, fallbackSectionId]);
 }

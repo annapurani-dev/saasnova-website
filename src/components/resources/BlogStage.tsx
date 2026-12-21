@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -15,7 +15,8 @@ import {
   BookOpen,
   X,
 } from "lucide-react";
-import { FULL_BLOG_ARTICLES, FullBlogArticle } from "./blogFullArticles";
+import type { FullBlogArticle } from "./blogFullArticles";
+import { DEFAULT_CHANNEL_COPY, type ResourceChannelCopy } from "./channelCopy";
 
 type FilterType = "all" | "aws" | "isv";
 
@@ -33,9 +34,11 @@ const ORIGINAL_FILTERS: BlogFilter[] = [
 
 interface BlogStageProps {
   initialArticleSlug?: string;
+  articles: FullBlogArticle[];
+  copy?: ResourceChannelCopy;
 }
 
-export default function BlogStage({ initialArticleSlug }: BlogStageProps) {
+export default function BlogStage({ initialArticleSlug, articles, copy }: BlogStageProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -43,7 +46,7 @@ export default function BlogStage({ initialArticleSlug }: BlogStageProps) {
   const [activeArticle, setActiveArticle] = useState<FullBlogArticle | null>(() => {
     if (initialArticleSlug) {
       return (
-        FULL_BLOG_ARTICLES.find(
+        articles.find(
           (a) => a.slug === initialArticleSlug || a.id === initialArticleSlug
         ) || null
       );
@@ -61,7 +64,7 @@ export default function BlogStage({ initialArticleSlug }: BlogStageProps) {
   useEffect(() => {
     const articleSlug = searchParams.get("article");
     if (articleSlug) {
-      const match = FULL_BLOG_ARTICLES.find(
+      const match = articles.find(
         (a) => a.slug === articleSlug || a.id === articleSlug
       );
       if (match) {
@@ -70,7 +73,27 @@ export default function BlogStage({ initialArticleSlug }: BlogStageProps) {
     } else {
       setActiveArticle(null);
     }
-  }, [searchParams]);
+  }, [searchParams, articles]);
+
+  const dossierRef = useRef<HTMLDivElement>(null);
+
+  // Auto-scroll to top of dossier whenever an article opens
+  useEffect(() => {
+    if (activeArticle) {
+      const scrollToTop = () => {
+        const stageEl = dossierRef.current || document.getElementById("resources-stage");
+        if (stageEl) {
+          const y = stageEl.getBoundingClientRect().top + window.pageYOffset - 90;
+          window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+        } else {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      };
+      scrollToTop();
+      const timer = setTimeout(scrollToTop, 60);
+      return () => clearTimeout(timer);
+    }
+  }, [activeArticle?.slug]);
 
   const openArticle = (article: FullBlogArticle) => {
     setActiveArticle(article);
@@ -78,7 +101,6 @@ export default function BlogStage({ initialArticleSlug }: BlogStageProps) {
     params.set("view", "blog");
     params.set("article", article.slug);
     router.replace(`/resources?${params.toString()}`, { scroll: false });
-    window.scrollTo({ top: 380, behavior: "smooth" });
   };
 
   const closeArticle = () => {
@@ -86,7 +108,11 @@ export default function BlogStage({ initialArticleSlug }: BlogStageProps) {
     const params = new URLSearchParams(searchParams.toString());
     params.delete("article");
     router.replace(`/resources?${params.toString()}`, { scroll: false });
-    window.scrollTo({ top: 380, behavior: "smooth" });
+    const stageEl = document.getElementById("resources-stage");
+    if (stageEl) {
+      const y = stageEl.getBoundingClientRect().top + window.pageYOffset - 90;
+      window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+    }
   };
 
   const copyArticleLink = () => {
@@ -97,52 +123,81 @@ export default function BlogStage({ initialArticleSlug }: BlogStageProps) {
     }
   };
 
-  const handleTopSubscribe = (e: React.FormEvent) => {
+  const handleTopSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (topEmail.trim()) {
-      setTopSubscribed(true);
-    }
+    if (!topEmail.trim()) return;
+    try {
+      const res = await fetch("/api/subscribers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: topEmail.trim(),
+          sourcePage: "Resources Blog Banner",
+          pageUri: typeof window !== "undefined" ? window.location.href : undefined,
+        }),
+      });
+      if (res.ok) setTopSubscribed(true);
+    } catch {}
   };
 
-  const handleSideSubscribe = (e: React.FormEvent) => {
+  const handleSideSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (sideEmail.trim()) {
-      setSideSubscribed(true);
-    }
+    if (!sideEmail.trim()) return;
+    try {
+      const res = await fetch("/api/subscribers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: sideEmail.trim(),
+          sourcePage: "Resources Blog Article",
+          pageUri: typeof window !== "undefined" ? window.location.href : undefined,
+        }),
+      });
+      if (res.ok) setSideSubscribed(true);
+    } catch {}
   };
 
   // Filter posts based on activeFilter
-  const filteredArticles = FULL_BLOG_ARTICLES.filter((article) => {
+  const filteredArticles = articles.filter((article) => {
     if (activeFilter === "all") return true;
     return article.filterCategories.includes(activeFilter);
   });
 
   // Featured article is the PRM deadline (on top)
-  const featuredArticle = FULL_BLOG_ARTICLES.find((a) => a.featured) || FULL_BLOG_ARTICLES[0];
-  const isFeaturedVisible =
-    activeFilter === "all" || featuredArticle.filterCategories.includes(activeFilter);
+  const featuredArticle = articles.find((a) => a.featured) || articles[0];
+  const isFeaturedVisible = Boolean(
+    featuredArticle &&
+      (activeFilter === "all" || featuredArticle.filterCategories.includes(activeFilter))
+  );
 
-  // The 3 exact grid articles from the live website under "All Posts":
-  // 1. Stop Buying Software Like It's 2015
-  // 2. Why Your Cloud Marketplace Listing Is Silent And What Actually Fixes It
-  // 3. Why AWS Marketplace GTM Fails for Most SaaS Companies
+  // Grid articles
   const gridArticles = filteredArticles.filter((a) => !a.featured);
 
   // ══════════════════════════════════════════════════════════════════════════
-  // VIEW 1: SAASNOVA JOURNAL DOSSIER (Matching Reference Image)
+  // VIEW 1: SAASNOVA JOURNAL DOSSIER
   // ══════════════════════════════════════════════════════════════════════════
-  if (activeArticle) {
-    const isBlueCat =
-      activeArticle.category.includes("AWS") || activeArticle.category.includes("Compliance");
+  const currentArt = activeArticle || articles[0];
+  const isBlueCat = Boolean(
+    currentArt &&
+      (currentArt.category.includes("AWS") || currentArt.category.includes("Compliance"))
+  );
 
-    const currentIdx = FULL_BLOG_ARTICLES.findIndex((a) => a.id === activeArticle.id);
-    const nextArticle =
-      currentIdx !== -1 && currentIdx < FULL_BLOG_ARTICLES.length - 1
-        ? FULL_BLOG_ARTICLES[currentIdx + 1]
-        : FULL_BLOG_ARTICLES[0];
+  const currentIdx = currentArt
+    ? articles.findIndex((a) => a.id === currentArt.id)
+    : -1;
+  const nextArticle =
+    currentIdx !== -1 && currentIdx < articles.length - 1
+      ? articles[currentIdx + 1]
+      : articles[0];
 
-    return (
-      <div className="space-y-8 animate-fadeIn">
+  return (
+    <div className="space-y-6">
+      <div
+        id="blog-dossier-stage"
+        ref={dossierRef}
+        style={{ display: activeArticle ? "block" : "none" }}
+        className="space-y-8 animate-fadeIn scroll-mt-24"
+      >
         {/* Dossier Card Container (Matching Reference Image) */}
         <div className="bg-white rounded-3xl border border-slate-200/90 shadow-2xl overflow-hidden text-slate-900">
           {/* 1. Header Bar: Icon + Blog / Insights & Ideas + Close X */}
@@ -208,11 +263,11 @@ export default function BlogStage({ initialArticleSlug }: BlogStageProps) {
               {/* Volume metadata & Category Pills */}
               <div className="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs font-mono text-slate-500 border-t border-slate-100">
                 <div className="font-semibold">
-                  Vol. 12 <span className="text-slate-300">|</span> {activeArticle.date}
+                  Vol. 12 <span className="text-slate-300">|</span> {currentArt.date}
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-slate-100 text-slate-700">
-                    {activeArticle.category}
+                    {currentArt.category}
                   </span>
                   <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-sky-50 text-[#008BF8]">
                     Cloud GTM
@@ -227,26 +282,26 @@ export default function BlogStage({ initialArticleSlug }: BlogStageProps) {
             {/* 3. Article Title & Summary */}
             <div className="space-y-3 max-w-4xl">
               <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight leading-[1.25]">
-                {activeArticle.title}
+                {currentArt.title}
               </h1>
               <p className="text-sm sm:text-base text-slate-600 leading-relaxed font-normal">
-                {activeArticle.summary}
+                {currentArt.summary}
               </p>
 
               {/* Author Byline */}
               <div className="flex items-center gap-3 pt-2">
                 <div className="relative w-10 h-10 rounded-full overflow-hidden border border-slate-200 shrink-0">
                   <Image
-                    src={activeArticle.author.avatar}
-                    alt={activeArticle.author.name}
+                    src={currentArt.author.avatar}
+                    alt={currentArt.author.name}
                     fill
                     className="object-cover object-top"
                   />
                 </div>
                 <div className="text-xs text-slate-600">
-                  By <strong className="text-slate-900">{activeArticle.author.name}</strong>{" "}
-                  <span className="text-slate-300">|</span> {activeArticle.readTime}{" "}
-                  <span className="text-slate-300">|</span> {activeArticle.date}
+                  By <strong className="text-slate-900">{currentArt.author.name}</strong>{" "}
+                  <span className="text-slate-300">|</span> {currentArt.readTime}{" "}
+                  <span className="text-slate-300">|</span> {currentArt.date}
                 </div>
               </div>
             </div>
@@ -254,8 +309,8 @@ export default function BlogStage({ initialArticleSlug }: BlogStageProps) {
             {/* 4. Article Banner Visual */}
             <div className="relative w-full aspect-[16/9] max-h-[440px] rounded-2xl overflow-hidden bg-slate-950 border border-slate-200/90 shadow-md">
               <Image
-                src={activeArticle.image}
-                alt={activeArticle.title}
+                src={currentArt.image}
+                alt={currentArt.title}
                 fill
                 priority
                 className="object-contain"
@@ -267,11 +322,20 @@ export default function BlogStage({ initialArticleSlug }: BlogStageProps) {
               {/* In this article */}
               <div className="md:col-span-6 p-6 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-4">
                 <h4 className="font-extrabold text-slate-900 text-sm">
-                  In this article
+                  {currentArt.takeaways?.length ? "Key takeaways" : "In this article"}
                 </h4>
                 <div className="space-y-2.5">
-                  {activeArticle.toc.length > 0 ? (
-                    activeArticle.toc.slice(0, 3).map((item, idx) => (
+                  {currentArt.takeaways?.length ? (
+                    currentArt.takeaways.map((item, idx) => (
+                      <div key={idx} className="flex items-start gap-2.5 text-xs text-slate-700">
+                        <span className="w-5 h-5 rounded-full bg-pink-100 text-[#FA0F9C] font-mono font-bold flex items-center justify-center shrink-0 text-[10px]">
+                          {idx + 1}
+                        </span>
+                        <span className="font-medium pt-0.5">{item}</span>
+                      </div>
+                    ))
+                  ) : currentArt.toc.length > 0 ? (
+                    currentArt.toc.slice(0, 3).map((item, idx) => (
                       <div key={idx} className="flex items-start gap-2.5 text-xs text-slate-700">
                         <span className="w-5 h-5 rounded-full bg-pink-100 text-[#FA0F9C] font-mono font-bold flex items-center justify-center shrink-0 text-[10px]">
                           {idx + 1}
@@ -324,7 +388,7 @@ export default function BlogStage({ initialArticleSlug }: BlogStageProps) {
             <div className="pt-4 border-t border-slate-100">
               <div
                 className="article-prose max-w-4xl mx-auto"
-                dangerouslySetInnerHTML={{ __html: activeArticle.htmlContent }}
+                dangerouslySetInnerHTML={{ __html: currentArt.htmlContent }}
               />
             </div>
 
@@ -342,6 +406,7 @@ export default function BlogStage({ initialArticleSlug }: BlogStageProps) {
               {nextArticle && (
                 <button
                   type="button"
+                  data-blog-slug={nextArticle.slug}
                   onClick={() => openArticle(nextArticle)}
                   className="px-5 py-2.5 rounded-full text-xs font-bold !text-white bg-[#FA0F9C] hover:bg-[#E60085] transition-all flex items-center gap-2 cursor-pointer shadow-xs hover:shadow-md hover:scale-[1.02]"
                 >
@@ -353,94 +418,46 @@ export default function BlogStage({ initialArticleSlug }: BlogStageProps) {
           </div>
         </div>
       </div>
-    );
-  }
 
-  // ══════════════════════════════════════════════════════════════════════════
-  // VIEW 2: CARD DISPLAY WITH EXACT LIVE WEBSITE FILTERS
-  // ══════════════════════════════════════════════════════════════════════════
-  return (
-    <div className="space-y-8 animate-fadeIn">
+      {/* ── VIEW 2: CARD DISPLAY WITH EXACT LIVE WEBSITE FILTERS ── */}
+      <div
+        id="blog-grid-stage"
+        style={{ display: activeArticle ? "none" : "block" }}
+        className="space-y-6 animate-fadeIn"
+      >
       
-      {/* 1. SIMPLE PROPER TITLE (NO GRADIENT) & HORIZONTAL SUBSCRIPTION PILL */}
-      <div className="space-y-4">
-        <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-[11px] font-mono font-bold uppercase tracking-wider text-slate-700 mb-2">
-            <BookOpen className="w-3.5 h-3.5 text-[#008BF8]" />
-            <span>SaaSNova Blog</span>
-          </div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Cloud GTM intelligence, written by practitioners.
+      {/* 1. CLEAN STREAMLINED UTILITY BAR */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200/80">
+        <div className="flex items-center gap-2.5">
+          <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+            {copy?.headline ?? DEFAULT_CHANNEL_COPY["blog"].headline}
           </h2>
-          <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-2xl leading-relaxed">
-            Actionable insights on co-sell execution, marketplace listing, field team motions, and board-ready proof across AWS, Azure, and GCP.
-          </p>
+          <span className="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-pink-50 text-[#FA0F9C] border border-pink-200/80 flex items-center gap-1.5 shadow-2xs">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#FA0F9C] animate-pulse" />
+            <span>{copy?.eyebrow ?? DEFAULT_CHANNEL_COPY["blog"].eyebrow}</span>
+          </span>
         </div>
 
-        {/* Sleek Horizontal Subscription Pill across the Stage Screen (Contained, No Overflow) */}
-        <div className="rounded-2xl sm:rounded-full bg-white border border-slate-200/90 shadow-[0_4px_16px_rgba(15,23,42,0.04)] p-1.5 sm:p-2 flex flex-col md:flex-row items-center justify-between gap-3 w-full">
-          {/* Left Text */}
-          <div className="flex items-center gap-3 pl-2 sm:pl-3 w-full md:w-auto">
-            <div className="w-8 h-8 rounded-full bg-pink-50 text-[#FA0F9C] border border-pink-200/80 flex items-center justify-center shrink-0">
-              <Mail className="w-4 h-4" />
-            </div>
-            <div className="min-w-0 pr-2">
-              <div className="text-xs font-bold text-slate-900 leading-tight">
-                Get The Nova Brief
-              </div>
-              <div className="text-[11.5px] text-slate-500 truncate leading-snug">
-                Co-sell tactics and cloud marketplace updates every week from Jen Dawson.
-              </div>
-            </div>
-          </div>
-
-          {/* Right Input with Nestled Brand Pink Pill Button */}
-          {topSubscribed ? (
-            <div className="px-4 py-2 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold shrink-0">
-              ✓ Subscribed! Welcome to The Nova Brief.
-            </div>
-          ) : (
-            <form onSubmit={handleTopSubscribe} className="w-full md:w-auto shrink-0 pr-1">
-              <div className="flex items-center bg-slate-50 border border-slate-200 rounded-full p-1 pl-3.5 focus-within:bg-white focus-within:border-[#FA0F9C] transition-all w-full md:w-[350px]">
-                <input
-                  type="email"
-                  required
-                  placeholder="Enter your work email"
-                  value={topEmail}
-                  onChange={(e) => setTopEmail(e.target.value)}
-                  className="bg-transparent text-xs text-slate-900 placeholder:text-slate-400 focus:outline-hidden flex-1 min-w-0 pr-2"
-                />
-                <button
-                  type="submit"
-                  className="rounded-full px-4 sm:px-5 py-2 text-xs font-extrabold text-white bg-gradient-to-r from-[#FA0F9C] to-[#C8008A] shadow-[0_4px_14px_rgba(250,15,156,0.32)] hover:shadow-[0_8px_20px_rgba(250,15,156,0.45)] hover:-translate-y-0.5 active:scale-[0.98] transition-all shrink-0 cursor-pointer"
-                >
-                  Subscribe
-                </button>
-              </div>
-            </form>
-          )}
+        {/* Exact Original Website Filters */}
+        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none select-none">
+          {ORIGINAL_FILTERS.map((filter) => {
+            const isActive = activeFilter === filter.id;
+            return (
+              <button
+                key={filter.id}
+                type="button"
+                onClick={() => setActiveFilter(filter.id)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all duration-150 cursor-pointer select-none whitespace-nowrap ${
+                  isActive
+                    ? "bg-[#008BF8] text-white shadow-xs"
+                    : "bg-slate-100 text-slate-600 hover:text-slate-900 hover:bg-slate-200/80"
+                }`}
+              >
+                {filter.label}
+              </button>
+            );
+          })}
         </div>
-      </div>
-
-      {/* 2. EXACT ORIGINAL WEBSITE FILTERS */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none select-none pt-1">
-        {ORIGINAL_FILTERS.map((filter) => {
-          const isActive = activeFilter === filter.id;
-          return (
-            <button
-              key={filter.id}
-              type="button"
-              onClick={() => setActiveFilter(filter.id)}
-              className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-200 cursor-pointer shadow-2xs ${
-                isActive
-                  ? "bg-[#008BF8] text-white shadow-sm -translate-y-0.5"
-                  : "bg-white text-slate-600 border border-slate-200/90 hover:bg-slate-50 hover:text-slate-900"
-              }`}
-            >
-              {filter.label}
-            </button>
-          );
-        })}
       </div>
 
       {/* 3. FEATURED POST CARD (The July 31 AWS PRM Deadline) */}
@@ -456,7 +473,7 @@ export default function BlogStage({ initialArticleSlug }: BlogStageProps) {
             <div className="w-full lg:w-1/2 relative bg-slate-950 min-h-[260px] sm:min-h-[320px] lg:min-h-[360px] overflow-hidden flex items-center justify-center p-3 sm:p-5">
               <div className="relative w-full h-full aspect-[1671/940] max-h-[340px]">
                 <Image
-                  src={featuredArticle.image}
+                  src={featuredArticle.image || "/images/blogs/Blog 4 PRM.png"}
                   alt={featuredArticle.title}
                   fill
                   priority
@@ -506,7 +523,7 @@ export default function BlogStage({ initialArticleSlug }: BlogStageProps) {
 
                 <button
                   type="button"
-                  onClick={() => openArticle(featuredArticle)}
+                  data-blog-slug={featuredArticle.slug} onClick={() => openArticle(featuredArticle)}
                   className="rounded-full px-5 sm:px-6 py-2.5 text-xs sm:text-sm font-extrabold text-white whitespace-nowrap cursor-pointer bg-gradient-to-r from-[#FA0F9C] to-[#C8008A] shadow-[0_4px_16px_rgba(250,15,156,0.32),inset_0_1px_0_rgba(255,255,255,0.2)] hover:shadow-[0_8px_24px_rgba(250,15,156,0.45)] hover:-translate-y-0.5 active:scale-[0.98] transition-all flex items-center gap-2 shrink-0"
                 >
                   <span>Read Full Article</span>
@@ -542,7 +559,7 @@ export default function BlogStage({ initialArticleSlug }: BlogStageProps) {
                 {/* Visual Header */}
                 <div className="relative w-full aspect-[1671/940] bg-[#0A1628] overflow-hidden flex items-center justify-center p-2">
                   <Image
-                    src={article.image}
+                    src={article.image || "/images/blogs/Blog 4 PRM.png"}
                     alt={article.title}
                     fill
                     className="object-contain transition-transform duration-300 group-hover:scale-102"
@@ -580,7 +597,7 @@ export default function BlogStage({ initialArticleSlug }: BlogStageProps) {
 
                     <button
                       type="button"
-                      onClick={() => openArticle(article)}
+                      data-blog-slug={article.slug} onClick={() => openArticle(article)}
                       className="rounded-full px-4 py-1.5 text-xs font-bold text-white bg-gradient-to-r from-[#FA0F9C] to-[#C8008A] shadow-[0_2px_8px_rgba(250,15,156,0.25)] hover:shadow-[0_4px_14px_rgba(250,15,156,0.4)] hover:-translate-y-0.5 transition-all inline-flex items-center gap-1 cursor-pointer"
                     >
                       <span>Read</span>
@@ -595,6 +612,7 @@ export default function BlogStage({ initialArticleSlug }: BlogStageProps) {
         </div>
       </div>
 
+    </div>
     </div>
   );
 }

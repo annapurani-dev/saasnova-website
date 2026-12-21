@@ -1,3 +1,4 @@
+import { NEWS_ARTICLES, type NewsArticle } from "./newsArticles";
 export type ResourceView =
   | "blog"
   | "show"
@@ -10,8 +11,11 @@ export type ResourceView =
 export interface BlogItem {
   id: string;
   title: string;
+  /** Long headline shown in the article reader; `title` is the card headline. */
+  fullTitle?: string;
   slug: string;
   category: string;
+  filterCategories?: ("all" | "aws" | "isv")[];
   date: string;
   readTime: string;
   author: string;
@@ -19,6 +23,7 @@ export interface BlogItem {
   summary: string;
   takeaways: string[];
   contentParagraphs: string[];
+  htmlContent?: string;
   featured?: boolean;
 }
 
@@ -50,6 +55,10 @@ export interface CaseStudyItem {
   challenge: string;
   solution: string;
   benefits: string;
+  quoteText?: string;
+  quoteAuthor?: string;
+  quoteRole?: string;
+  fullContent?: string;
   results: { num: string; label: string }[];
 }
 
@@ -91,6 +100,7 @@ export interface NewsItem {
   image: string;
   url: string;
   isExternal?: boolean;
+  article?: NewsArticle | null;
 }
 
 // ── 1. BLOG POSTS (Exact word-to-word from live site) ─────────────────────────
@@ -547,6 +557,7 @@ export const NEWS_ITEMS: NewsItem[] = [
     image: "/images/SaaSNova x Feenix Logo.png",
     url: "/solutions/storefront",
     isExternal: false,
+    article: NEWS_ARTICLES["pr-aws-storefront"],
   },
   {
     id: "pr-saasify-bundle",
@@ -559,6 +570,7 @@ export const NEWS_ITEMS: NewsItem[] = [
     image: "/images/SaaSNova-SaaSify-Starter-bundle-logo.png",
     url: "https://www.einpresswire.com/article/908400568/saasify-and-saasnova-launch-the-first-aws-partner-starter-bundle-to-help-isvs-go-marketplace-co-sell-ready-in-weeks",
     isExternal: true,
+    article: NEWS_ARTICLES["pr-saasify-bundle"],
   },
 ];
 

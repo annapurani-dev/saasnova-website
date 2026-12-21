@@ -31,6 +31,13 @@ export interface CareerRole {
   accent: "sky" | "pink" | "amber" | "slate";
 }
 
+export const ROLE_ACCENT_TEXT: Record<CareerRole["accent"], string> = {
+  sky: "text-[#008BF8]",
+  pink: "text-[#FA0F9C]",
+  amber: "text-amber-600",
+  slate: "text-slate-600",
+};
+
 export const OPERATOR_PILLARS = [
   {
     number: "01",

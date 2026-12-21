@@ -3,157 +3,32 @@
 import { useState, useRef } from "react";
 import ScrollReveal from "@/components/ScrollReveal";
 
-interface CompanyStar {
-  id: string;
-  name: string;
-  role: string;
-  bottomLine1: string;
-  bottomLine2: string;
-  region: string;
-  shortTag: string;
-  bio: string;
-  initials: string;
-  badgeColor: "sky" | "pink";
-  image?: string;
-}
-
-const COMPANY_STARS: CompanyStar[] = [
-  {
-    id: "silas",
-    name: "Silas",
-    role: "CHIEF GROWTH OFFICER",
-    bottomLine1: "GROWTH",
-    bottomLine2: "LEAD",
-    region: "Global Growth",
-    shortTag: "GROWTH",
-    initials: "S",
-    badgeColor: "pink",
-    bio: "Designs and runs co-sell and marketplace pipeline systems. Converts listings into qualified pipeline and revenue.",
-  },
-  {
-    id: "jocelyn",
-    name: "Jocelyn",
-    role: "BUSINESS DEVELOPMENT MANAGER",
-    bottomLine1: "BDM",
-    bottomLine2: "LEAD",
-    region: "Field Alliances",
-    shortTag: "ALLIANCES",
-    initials: "J",
-    badgeColor: "sky",
-    bio: "Activates ISVs hyperscaler field relationships. Drives partner engagement and meeting flow into pipeline.",
-  },
-  {
-    id: "ram",
-    name: "Ram",
-    role: "GLOBAL PARTNER DEVELOPMENT MANAGER",
-    bottomLine1: "GLOBAL",
-    bottomLine2: "PDM",
-    region: "Global PDM",
-    shortTag: "GLOBAL",
-    initials: "R",
-    badgeColor: "pink",
-    bio: "Leads global hyperscaler partner motions to accelerate co-sell pipeline, Marketplace adoption, and ISV revenue growth.",
-  },
-  {
-    id: "gino",
-    name: "Gino",
-    role: "PARTNER PIPELINE EXECUTIVE (US)",
-    bottomLine1: "PIPELINE",
-    bottomLine2: "LEAD",
-    region: "United States",
-    shortTag: "US",
-    initials: "G",
-    badgeColor: "sky",
-    bio: "Leads US partner pipeline, sourcing, qualifying, and closing ISV clients into our Marketplace GTM and resourcing services.",
-  },
-  {
-    id: "avadhoot",
-    name: "Avadhoot",
-    role: "PARTNER PIPELINE EXECUTIVE (INDIA & SEA)",
-    bottomLine1: "PIPELINE",
-    bottomLine2: "LEAD",
-    region: "India & South East Asia",
-    shortTag: "INDIA & SEA",
-    initials: "A",
-    badgeColor: "pink",
-    bio: "Leads India and South East Asia partner pipeline, sourcing, qualifying, and closing ISV clients into our Marketplace GTM and resourcing services.",
-  },
-  {
-    id: "colleen",
-    name: "Colleen",
-    role: "PARTNER PIPELINE EXECUTIVE (LATAM)",
-    bottomLine1: "PIPELINE",
-    bottomLine2: "LEAD",
-    region: "LATAM",
-    shortTag: "LATAM",
-    initials: "C",
-    badgeColor: "sky",
-    bio: "Leads LATAM partner pipeline, sourcing, qualifying, and closing ISV clients into our Marketplace GTM and resourcing services.",
-  },
-  {
-    id: "megha",
-    name: "Megha",
-    role: "PARTNER PIPELINE EXECUTIVE (MEA REGION)",
-    bottomLine1: "PIPELINE",
-    bottomLine2: "LEAD",
-    region: "MEA Region",
-    shortTag: "MEA",
-    initials: "M",
-    badgeColor: "pink",
-    bio: "Leads MEA Region partner pipeline, sourcing, qualifying, and closing ISV clients into our Marketplace GTM and resourcing services.",
-  },
-  {
-    id: "jeni",
-    name: "Jeni",
-    role: "CLOUD MARKETPLACE OPERATIONS",
-    bottomLine1: "MARKET",
-    bottomLine2: "OPS",
-    region: "Operations",
-    shortTag: "OPS",
-    initials: "J",
-    badgeColor: "sky",
-    bio: "Owns listing execution, submissions, and field coordination. Ensures marketplace readiness and operational throughput.",
-  },
-  {
-    id: "krishna",
-    name: "Krishna",
-    role: "DIGITAL MARKETING MANAGER",
-    bottomLine1: "DIGITAL",
-    bottomLine2: "MKTG",
-    region: "Demand & Content",
-    shortTag: "MARKETING",
-    initials: "K",
-    badgeColor: "pink",
-    bio: "Builds positioning and demand systems for marketplace GTM. Converts technical capability into pipeline-driving narratives.",
-  },
-  {
-    id: "rohith",
-    name: "Rohith",
-    role: "VIDEO EDITOR & VIDEOGRAPHER",
-    bottomLine1: "FIELD",
-    bottomLine2: "MEDIA",
-    region: "Field Media",
-    shortTag: "MEDIA",
-    initials: "R",
-    badgeColor: "sky",
-    bio: "Captures and produces GTM content from field activity. Converts execution into visual proof and distribution assets.",
-  },
-];
+import type { AboutTeamData, CompanyStar } from "@/types/about";
 
 const BADGE_STYLE_LIGHT = {
   sky: "bg-sky-50 text-[#008BF8] border-sky-200/90 shadow-[0_1px_2px_rgba(0,139,248,0.08)]",
   pink: "bg-sky-50 text-[#008BF8] border-sky-200/90 shadow-[0_1px_2px_rgba(0,139,248,0.08)]",
 } as const;
 
-export default function CompanyStarsSection() {
-  // Default to rohith open as in the original layout
-  const [activeId, setActiveId] = useState<string>("rohith");
+export default function CompanyStarsSection({
+  data,
+}: {
+  data?: AboutTeamData | null;
+}) {
+  const stars: CompanyStar[] = data?.stars ?? [];
+  const [selectedId, setSelectedId] = useState<string>(stars[0]?.id || "rohith");
   const hoverTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  if (!data) return null;
+
+  const activeId = stars.some((s) => s.id === selectedId)
+    ? selectedId
+    : stars[0]?.id || "";
 
   const handleMouseEnter = (id: string) => {
     if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
     hoverTimerRef.current = setTimeout(() => {
-      setActiveId(id);
+      setSelectedId(id);
     }, 75);
   };
 
@@ -163,7 +38,7 @@ export default function CompanyStarsSection() {
 
   const handleClick = (id: string) => {
     if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
-    setActiveId(id);
+    setSelectedId(id);
   };
 
   return (
@@ -182,11 +57,11 @@ export default function CompanyStarsSection() {
         {/* ── Section Header (Solid Typography, No Gradient) ── */}
         <div className="space-y-3 max-w-3xl">
           <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-black text-slate-900 tracking-tight leading-[1.14]">
-            Meet the Team
+            {data.headline}
           </h2>
 
           <p className="text-sm sm:text-base text-slate-600 font-medium leading-relaxed">
-            No advisors. No theorists. Practitioners with deep hyperscaler roots, executing the GTM motions that drive attributable cloud revenue.
+            {data.subtitle}
           </p>
         </div>
 
@@ -206,7 +81,7 @@ export default function CompanyStarsSection() {
                 onMouseLeave={handleMouseLeave}
                 className="hidden lg:flex gap-2 sm:gap-2.5 h-[390px] xl:h-[410px] w-full items-stretch"
               >
-                {COMPANY_STARS.map((star) => {
+                {stars.map((star) => {
                   const isActive = star.id === activeId;
 
                   const cardBg = isActive
@@ -326,14 +201,14 @@ export default function CompanyStarsSection() {
 
               {/* ── Mobile / Tablet Grid View (Below lg screen size) ── */}
               <div className="grid lg:hidden grid-cols-1 sm:grid-cols-2 gap-3 w-full">
-                {COMPANY_STARS.map((star) => {
+                {stars.map((star) => {
                   const isMobileOpen = star.id === activeId;
 
                   return (
                     <div
                       key={`mob-${star.id}`}
                       data-star-mobile-id={star.id}
-                      onClick={() => setActiveId(isMobileOpen ? "" : star.id)}
+                      onClick={() => setSelectedId(isMobileOpen ? "" : star.id)}
                       className={`card-3d rounded-xl bg-white p-4 border border-slate-200/80 shadow-2xs transition-all duration-300 cursor-pointer ${isMobileOpen ? "border-[#008BF8] shadow-md ring-1 ring-[#008BF8]/20" : ""
                         }`}
                     >

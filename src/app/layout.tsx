@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import ChatbotWidget from "@/components/ChatbotWidget";
-import SiteBackdrop from "@/components/SiteBackdrop";
-import SectionNavRail from "@/components/SectionNavRail";
+import PublicSiteShell from "@/components/PublicSiteShell";
+import { getPublishedGlobals } from "@/server/queries/publicContent";
+import type {
+  AnnouncementStripConfig,
+  GlobalFooterConfig,
+  GlobalHeaderConfig,
+} from "@/types/admin";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -30,23 +32,26 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const globals = await getPublishedGlobals();
+
   return (
     <html lang="en" className={`scroll-smooth ${inter.variable} ${jetbrainsMono.variable}`}>
       <body
         className="relative flex min-h-screen flex-col antialiased font-sans text-[#0F1923]"
         style={{ backgroundColor: "transparent" }}
       >
-        <SiteBackdrop />
-        <Navbar />
-        <SectionNavRail />
-        <main className="relative z-0 flex-1">{children}</main>
-        <Footer />
-        <ChatbotWidget />
+        <PublicSiteShell
+          announcementConfig={globals.announcement_strip as AnnouncementStripConfig | undefined}
+          headerConfig={globals.global_header as GlobalHeaderConfig | undefined}
+          footerConfig={globals.global_footer as GlobalFooterConfig | undefined}
+        >
+          {children}
+        </PublicSiteShell>
       </body>
     </html>
   );

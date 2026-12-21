@@ -1,31 +1,28 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import {
   BookOpen,
   Tv,
   BarChart3,
-  Video,
   Calendar,
   Newspaper,
   Mail,
-  Sparkles,
-  ArrowRight,
-  Radio,
 } from "lucide-react";
 import { ResourceView } from "./resourcesData";
+import type { ResourceChannelCopy, ResourceChannelKey } from "./channelCopy";
 
 interface ResourceStudioSwitcherProps {
   activeView: ResourceView;
   onViewChange: (view: ResourceView) => void;
   variant?: "horizontal" | "sidebar";
+  copy?: Record<ResourceChannelKey, ResourceChannelCopy>;
 }
 
 interface SwitcherItem {
   id: ResourceView;
   label: string;
-  sublabel: string;
+  subtitle: string;
   icon: React.ElementType;
 }
 
@@ -33,38 +30,32 @@ const SWITCHER_ITEMS: SwitcherItem[] = [
   {
     id: "blog",
     label: "Blog",
-    sublabel: "Practitioner Playbooks",
+    subtitle: "Articles & Guides",
     icon: BookOpen,
   },
   {
     id: "show",
     label: "The Jen GTM Show",
-    sublabel: "Cloud Broadcast Studio",
+    subtitle: "Video & Podcasts",
     icon: Tv,
   },
   {
     id: "case-studies",
     label: "Case Studies",
-    sublabel: "Attributable Evidence",
+    subtitle: "Proven Results",
     icon: BarChart3,
   },
   {
     id: "events",
     label: "Events",
-    sublabel: "VIP Dinners & Summits",
+    subtitle: "Live & Upcoming",
     icon: Calendar,
   },
   {
     id: "news",
     label: "News & Press",
-    sublabel: "Press & Media Wires",
+    subtitle: "Media & Updates",
     icon: Newspaper,
-  },
-  {
-    id: "newsletter",
-    label: "The Nova Brief",
-    sublabel: "Weekly Cloud Dispatch",
-    icon: Mail,
   },
 ];
 
@@ -72,13 +63,19 @@ export default function ResourceStudioSwitcher({
   activeView,
   onViewChange,
   variant = "horizontal",
+  copy,
 }: ResourceStudioSwitcherProps) {
-  // ── 1. HORIZONTAL DOCK (For Mobile / Tablet) ──
+  const items: SwitcherItem[] = SWITCHER_ITEMS.map((item) => {
+    const c = copy?.[item.id as ResourceChannelKey];
+    return c ? { ...item, label: c.label, subtitle: c.subtitle } : item;
+  });
+  // ── 1. COMPACT ALL-AT-ONCE GRID (For Mobile / Tablet) ──
+  // All 6 channels visible simultaneously with subtitles and NO counts
   if (variant === "horizontal") {
     return (
       <div className="w-full">
-        <div className="bg-slate-100/90 backdrop-blur-md p-1.5 rounded-2xl border border-slate-200/90 shadow-inner flex items-center gap-1.5 overflow-x-auto scrollbar-none">
-          {SWITCHER_ITEMS.map((item) => {
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-1.5 rounded-2xl bg-slate-100/90 backdrop-blur-md border border-slate-200/90 shadow-inner">
+          {items.map((item) => {
             const Icon = item.icon;
             const isActive = activeView === item.id;
 
@@ -86,19 +83,23 @@ export default function ResourceStudioSwitcher({
               <button
                 key={item.id}
                 type="button"
+                data-studio-channel={item.id}
                 onClick={() => onViewChange(item.id)}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all duration-200 cursor-pointer shrink-0 select-none ${
+                className={`flex items-center gap-2 px-2.5 py-2 rounded-xl text-left transition-all duration-150 cursor-pointer select-none ${
                   isActive
-                    ? "bg-white text-slate-900 shadow-sm border border-slate-200/90 -translate-y-0.5"
-                    : "text-slate-600 hover:text-slate-950 hover:bg-white/50"
+                    ? "bg-white text-slate-900 shadow-xs border border-slate-200 -translate-y-0.5"
+                    : "text-slate-600 hover:text-slate-950 hover:bg-white/50 border border-transparent"
                 }`}
               >
                 <Icon
-                  className={`w-3.5 h-3.5 ${
+                  className={`w-4 h-4 shrink-0 ${
                     isActive ? "text-[#008BF8]" : "text-slate-400"
                   }`}
                 />
-                <span>{item.label}</span>
+                <div className="min-w-0">
+                  <div className="text-xs font-bold truncate leading-tight">{item.label}</div>
+                  <div className="text-[10px] text-slate-400 font-normal truncate mt-0.5">{item.subtitle}</div>
+                </div>
               </button>
             );
           })}
@@ -109,25 +110,25 @@ export default function ResourceStudioSwitcher({
 
   // ── 2. STUDIO COMMAND SIDEBAR (Sticky Left Console for Desktop) ──
   return (
-    <div className="w-full space-y-4 select-none">
+    <div className="w-full select-none">
       {/* Console Frame */}
-      <div className="bg-slate-50/90 backdrop-blur-md rounded-3xl p-3 border border-slate-200/90 shadow-[0_10px_30px_-5px_rgba(15,23,42,0.05),inset_0_1px_0_#fff]">
+      <div className="bg-slate-50/90 backdrop-blur-md rounded-2xl p-2.5 border border-slate-200/90 shadow-[0_10px_30px_-5px_rgba(15,23,42,0.05),inset_0_1px_0_#fff]">
         {/* Sidebar Header */}
-        <div className="flex items-center justify-between px-3 pt-2 pb-3 mb-1 border-b border-slate-200/80">
-          <div className="flex items-center gap-2">
-            <Radio className="w-4 h-4 text-[#008BF8]" />
-            <span className="text-xs font-mono font-black uppercase tracking-wider text-slate-800">
-              Studio Console
+        <div className="flex items-center justify-between px-3 pt-1.5 pb-2.5 mb-1.5 border-b border-slate-200/80">
+          <div className="flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-[#FA0F9C] animate-pulse" />
+            <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-700">
+              Brand Channels
             </span>
           </div>
-          <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-500 shadow-xs">
-            CHANNELS
+          <span className="text-[10px] font-mono font-semibold text-slate-400">
+            Select Stream
           </span>
         </div>
 
-        {/* Vertical Channel Items */}
-        <nav className="space-y-1 pt-1" aria-label="Resource channels">
-          {SWITCHER_ITEMS.map((item) => {
+        {/* Clean Vertical Channels with Subtitles (No Number Counts) */}
+        <nav className="space-y-1.5" aria-label="Resource channels">
+          {items.map((item) => {
             const Icon = item.icon;
             const isActive = activeView === item.id;
 
@@ -135,81 +136,50 @@ export default function ResourceStudioSwitcher({
               <button
                 key={item.id}
                 type="button"
+                data-studio-channel={item.id}
                 onClick={() => onViewChange(item.id)}
-                className={`relative w-full text-left flex items-center justify-between p-2.5 rounded-2xl transition-all duration-200 cursor-pointer group ${
+                className={`relative w-full text-left flex items-center justify-between px-3 py-2.5 rounded-xl transition-all duration-150 cursor-pointer select-none group ${
                   isActive
-                    ? "bg-white shadow-[0_4px_16px_rgba(0,139,248,0.12),inset_0_1px_0_#fff] border border-sky-200/90 text-slate-900"
+                    ? "bg-white shadow-[0_2px_10px_rgba(0,139,248,0.1)] border border-sky-200 text-slate-900"
                     : "text-slate-600 hover:text-slate-900 hover:bg-white/60 border border-transparent"
                 }`}
               >
-                {/* Active Left Gradient Line */}
+                {/* Active Left Indicator Bar */}
                 {isActive && (
                   <span
                     aria-hidden="true"
-                    className="absolute left-0 top-2.5 bottom-2.5 w-1 rounded-r-full bg-gradient-to-b from-[#008BF8] to-[#FA0F9C]"
+                    className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-[#008BF8]"
                   />
                 )}
 
                 <div className="flex items-center gap-3 min-w-0 pl-1">
-                  {/* Icon Box */}
                   <div
-                    className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                    className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
                       isActive
-                        ? "bg-sky-50 text-[#008BF8] border border-sky-200/80 shadow-xs"
-                        : "bg-white text-slate-400 border border-slate-200/70 group-hover:text-slate-700"
+                        ? "bg-sky-50 text-[#008BF8] border border-sky-200/80"
+                        : "bg-slate-100 text-slate-400 group-hover:bg-slate-200/70 group-hover:text-slate-600"
                     }`}
                   >
                     <Icon className="w-4 h-4" />
                   </div>
 
-                  {/* Labels */}
                   <div className="min-w-0">
                     <div
-                      className={`text-[13px] font-bold leading-tight truncate ${
-                        isActive ? "text-slate-900" : "text-slate-700"
+                      className={`text-[13.5px] truncate leading-tight ${
+                        isActive ? "font-bold text-slate-900" : "font-medium text-slate-700 group-hover:text-slate-900"
                       }`}
                     >
                       {item.label}
                     </div>
-                    <div className="text-[11px] font-medium text-slate-400 truncate leading-snug">
-                      {item.sublabel}
+                    <div className="text-[11px] text-slate-400 font-normal truncate mt-0.5">
+                      {item.subtitle}
                     </div>
                   </div>
-                </div>
-
-                <div className="shrink-0 text-slate-400 group-hover:text-slate-700 transition-colors">
-                  <ArrowRight
-                    className={`w-3.5 h-3.5 transition-transform ${
-                      isActive
-                        ? "text-[#008BF8] translate-x-0.5"
-                        : "opacity-40 group-hover:opacity-100 group-hover:translate-x-0.5"
-                    }`}
-                  />
                 </div>
               </button>
             );
           })}
         </nav>
-      </div>
-
-      {/* Mini Co-Sell Strategy Callout Card */}
-      <div className="relative overflow-hidden rounded-3xl p-4 bg-gradient-to-br from-white via-sky-50/40 to-sky-100/30 border border-sky-200/80 shadow-[0_4px_16px_rgba(0,139,248,0.06)]">
-        <div className="flex items-center gap-2 mb-1.5">
-          <Sparkles className="w-3.5 h-3.5 text-[#008BF8]" />
-          <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-800">
-            Co-Sell Acceleration
-          </span>
-        </div>
-        <p className="text-xs text-slate-600 leading-relaxed mb-3">
-          Want personalized cloud marketplace listing & co-sell enablement?
-        </p>
-        <Link
-          href="/contact"
-          className="inline-flex items-center justify-between w-full px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/90 text-xs font-bold text-slate-900 shadow-xs hover:border-[#008BF8]/40 transition group"
-        >
-          <span>Book Strategy Call</span>
-          <ArrowRight className="w-3.5 h-3.5 text-[#008BF8] group-hover:translate-x-0.5 transition-transform" />
-        </Link>
       </div>
     </div>
   );

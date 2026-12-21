@@ -1,0 +1,653 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── ENUMS ───────────────────────────────────────────────────────────────────
+
+enum AdminRole {
+  superadmin
+  editor
+  viewer
+}
+
+enum PageCategory {
+  main
+  solution
+  company
+}
+
+enum PublishStatus {
+  published
+  draft
+  scheduled
+}
+
+enum MediaCategory {
+  client_logos
+  cloud_partners
+  strategic_alliances
+  headshots
+  event_media
+  brand_badges
+}
+
+enum CalendlyStatus {
+  scheduled
+  completed
+  rescheduled
+  cancelled
+}
+
+enum LeadStatus {
+  new
+  contacted
+  discovery_booked
+  qualified
+  closed
+}
+
+enum TicketPriority {
+  low
+  medium
+  high
+  urgent
+}
+
+enum TicketStatus {
+  open
+  in_progress
+  pending_client
+  resolved
+}
+
+enum SubscriberStatus {
+  active
+  unsubscribed
+  bounced
+}
+
+enum PartnerStatus {
+  pending
+  approved
+  archived
+}
+
+enum CareerApplicationStatus {
+  new
+  reviewing
+  shortlisted
+  rejected
+  hired
+}
+
+enum AuditActionType {
+  AUTH_LOGIN
+  AUTH_LOGOUT
+  CONTENT_UPDATE
+  LEAD_STATUS
+  ASSET_UPLOAD
+  SECURITY_EVENT
+  SETTINGS_CHANGE
+}
+
+enum AuditStatus {
+  success
+  warning
+  failed
+}
+
+// ─── 1. AUTHENTICATION & SECURITY ────────────────────────────────────────────
+
+model AdminUser {
+  id           String               @id @default(cuid())
+  email        String               @unique
+  passwordHash String               @map("password_hash")
+  fullName     String               @map("full_name")
+  role         AdminRole            @default(editor)
+  isActive     Boolean              @default(true) @map("is_active")
+  lastLoginAt  DateTime?            @map("last_login_at")
+  failedLoginCount  Int             @default(0) @map("failed_login_count")
+  lockedUntil       DateTime?       @map("locked_until")
+  passwordChangedAt DateTime?       @map("password_changed_at")
+  mustChangePassword Boolean        @default(false) @map("must_change_password")
+  createdAt    DateTime             @default(now()) @map("created_at")
+  updatedAt    DateTime             @updatedAt @map("updated_at")
+  resetTokens  PasswordResetToken[]
+
+  @@map("admin_users")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String    @map("user_id")
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("password_reset_tokens")
+}
+
+model AuditLog {
+  id            String          @id @default(cuid())
+  operatorEmail String          @map("operator_email")
+  operatorRole  String          @map("operator_role")
+  actionType    AuditActionType @map("action_type")
+  entityType    String          @map("entity_type")
+  targetEntity  String          @map("target_entity")
+  changeSummary String          @map("change_summary")
+  previousValue String?         @map("previous_value")
+  newValue      String?         @map("new_value")
+  ipAddress     String          @map("ip_address")
+  userAgent     String          @map("user_agent")
+  status        AuditStatus     @default(success)
+  createdAt     DateTime        @default(now()) @map("created_at")
+
+  @@index([actionType])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+// ─── 2. CMS, GLOBAL COMPONENTS & MEDIA VAULT ─────────────────────────────────
+
+model SitePage {
+  id                   String        @id @default(cuid())
+  slug                 String        @unique
+  title                String
+  category             PageCategory  @default(main)
+  heroEyebrow          String?       @map("hero_eyebrow")
+  heroTitle            String        @map("hero_title")
+  heroSubtitle         String        @map("hero_subtitle")
+  heroCtaText          String?       @map("hero_cta_text")
+  heroCtaLink          String?       @map("hero_cta_link")
+  heroSecondaryCtaText String?       @map("hero_secondary_cta_text")
+  heroSecondaryCtaLink String?       @map("hero_secondary_cta_link")
+  heroImageUrl         String?       @map("hero_image_url")
+  metaTitle            String?       @map("meta_title")
+  metaDescription      String        @map("meta_description")
+  status               PublishStatus @default(published)
+  updatedBy            String        @map("updated_by")
+  lastUpdated          DateTime      @default(now()) @updatedAt @map("last_updated")
+  createdAt            DateTime      @default(now()) @map("created_at")
+
+  sections PageSection[]
+
+  @@index([status])
+  @@map("site_pages")
+}
+
+model PageSection {
+  id         String   @id @default(cuid())
+  pageId     String   @map("page_id")
+  sectionKey String   @map("section_key")
+  sortOrder  Int      @default(0) @map("sort_order")
+  name       String
+  eyebrow    String?
+  headline   String?
+  subtitle   String?
+  body       String?
+  bullets    Json?
+  ctaText    String?  @map("cta_text")
+  ctaLink    String?  @map("cta_link")
+  imageUrl   String?  @map("image_url")
+  imageAlt   String?  @map("image_alt")
+  cards      Json?
+  meta       Json?
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  page SitePage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@unique([pageId, sectionKey])
+  @@index([pageId, sortOrder])
+  @@map("page_sections")
+}
+
+model GlobalConfig {
+  key        String   @id
+  configData Json     @map("config_data")
+  updatedBy  String   @default("System") @map("updated_by")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@map("global_configs")
+}
+
+model MediaAsset {
+  id             String        @id @default(cuid())
+  name           String
+  category       MediaCategory
+  src            String
+  s3Key          String?       @map("s3_key")
+  alt            String
+  fileSize       String        @map("file_size")
+  dimensions     String?
+  tags           String[]      @default([])
+  inUseLocations String[]      @default([]) @map("in_use_locations")
+  sortOrder      Int           @default(0) @map("sort_order")
+  uploadedAt     DateTime      @default(now()) @map("uploaded_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  @@index([category])
+  @@map("media_assets")
+}
+
+// ─── 3. RESOURCES CHANNEL (6 CHANNELS) ───────────────────────────────────────
+
+model BlogPost {
+  id                String        @id @default(cuid())
+  slug              String        @unique
+  title             String
+  shortTitle        String?       @map("short_title")
+  category          String
+  filterCategories  String[]      @default(["all"]) @map("filter_categories")
+  dateLabel         String        @map("date_label")
+  readTime          String        @map("read_time")
+  authorName        String        @map("author_name")
+  authorRole        String?       @map("author_role")
+  authorAvatar      String?       @map("author_avatar")
+  image             String
+  summary           String
+  takeaways         Json?
+  contentParagraphs Json?         @map("content_paragraphs")
+  toc               Json?
+  htmlContent       String?       @map("html_content")
+  featured          Boolean       @default(false)
+  status            PublishStatus @default(published)
+  sortOrder         Int           @default(0) @map("sort_order")
+  createdAt         DateTime      @default(now()) @map("created_at")
+  updatedAt         DateTime      @updatedAt @map("updated_at")
+
+  @@index([status, sortOrder])
+  @@map("blog_posts")
+}
+
+model ShowEpisode {
+  id            String        @id @default(cuid())
+  episodeNumber String        @map("episode_number")
+  title         String
+  duration      String
+  youtubeId     String        @map("youtube_id")
+  embedUrl      String        @map("embed_url")
+  description   String
+  tag           String
+  isShort       Boolean       @default(false) @map("is_short")
+  isWebinar     Boolean       @default(false) @map("is_webinar")
+  status        PublishStatus @default(published)
+  sortOrder     Int           @default(0) @map("sort_order")
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+
+  @@index([status, sortOrder])
+  @@map("show_episodes")
+}
+
+model CaseStudy {
+  id          String        @id @default(cuid())
+  slug        String?       @unique
+  client      String
+  title       String
+  badge       String
+  subtitle    String?
+  refCode     String?       @map("ref_code")
+  partnerTier String?       @map("partner_tier")
+  beforeState String?       @map("before_state")
+  afterState  String?       @map("after_state")
+  logo        String
+  situation   String
+  challenge   String
+  solution    String
+  benefits    String
+  quoteText   String?       @map("quote_text")
+  quoteAuthor String?       @map("quote_author")
+  quoteRole   String?       @map("quote_role")
+  fullContent String?       @map("full_content")
+  results     Json
+  status      PublishStatus @default(published)
+  sortOrder   Int           @default(0) @map("sort_order")
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+
+  @@index([status, sortOrder])
+  @@map("case_studies")
+}
+
+model Webinar {
+  id           String        @id @default(cuid())
+  title        String
+  duration     String
+  tag          String
+  speaker      String
+  role         String
+  youtubeId    String        @map("youtube_id")
+  embedUrl     String        @map("embed_url")
+  description  String
+  keyTakeaways Json          @map("key_takeaways")
+  status       PublishStatus @default(published)
+  sortOrder    Int           @default(0) @map("sort_order")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+
+  @@index([status, sortOrder])
+  @@map("webinars")
+}
+
+model EventItem {
+  id           String        @id @default(cuid())
+  title        String
+  dateLabel    String        @map("date_label")
+  location     String
+  venue        String
+  description  String
+  tag          String
+  isUpcoming   Boolean       @default(true) @map("is_upcoming")
+  image        String?
+  rsvpUrl      String?       @map("rsvp_url")
+  ctaText      String?       @map("cta_text")
+  externalLink String?       @map("external_link")
+  status       PublishStatus @default(published)
+  sortOrder    Int           @default(0) @map("sort_order")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+
+  @@index([status, isUpcoming, sortOrder])
+  @@map("events")
+}
+
+model NewsItem {
+  id         String        @id @default(cuid())
+  title      String
+  category   String
+  dateLabel  String        @map("date_label")
+  location   String
+  summary    String
+  image      String
+  url        String
+  isExternal Boolean       @default(false) @map("is_external")
+  article    Json?
+  status     PublishStatus @default(published)
+  sortOrder  Int           @default(0) @map("sort_order")
+  createdAt  DateTime      @default(now()) @map("created_at")
+  updatedAt  DateTime      @updatedAt @map("updated_at")
+
+  @@index([status, sortOrder])
+  @@map("news_items")
+}
+
+// ─── 4. INBOUND FORMS, CRM & CAREERS ─────────────────────────────────────────
+
+model LeadInquiry {
+  id                String     @id @default(cuid())
+  refCode           String     @unique @map("ref_code")
+  firstName         String     @map("first_name")
+  lastName          String     @map("last_name")
+  email             String
+  company           String
+  targetCloud       String     @map("target_cloud")
+  marketplaceStatus String     @map("marketplace_status")
+  serviceInterest   String     @map("service_interest")
+  message           String
+  status            LeadStatus @default(new)
+  notes             String?
+  hubspotSynced     Boolean    @default(false) @map("hubspot_synced")
+  hubspotSyncedAt   DateTime?  @map("hubspot_synced_at")
+  hubspotError      String?    @map("hubspot_error")
+  submittedAt       DateTime   @default(now()) @map("submitted_at")
+  updatedAt         DateTime   @updatedAt @map("updated_at")
+
+  @@index([status])
+  @@index([submittedAt])
+  @@map("leads")
+}
+
+model CalendlyBooking {
+  id            String         @id @default(cuid())
+  bookingRef    String         @unique @map("booking_ref")
+  inviteeName   String         @map("invitee_name")
+  inviteeEmail  String         @map("invitee_email")
+  company       String
+  sessionType   String         @map("session_type")
+  scheduledTime String         @map("scheduled_time")
+  duration      String
+  sourcePage    String         @map("source_page")
+  triggerCta    String         @map("trigger_cta")
+  host          String
+  status        CalendlyStatus @default(scheduled)
+  meetingUrl    String         @map("meeting_url")
+  notes         String?
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+
+  @@index([status])
+  @@index([createdAt])
+  @@map("calendly_bookings")
+}
+
+model SupportTicket {
+  id              String         @id @default(cuid())
+  ticketNumber    String         @unique @map("ticket_number")
+  firstName       String         @map("first_name")
+  lastName        String         @map("last_name")
+  email           String
+  company         String
+  category        String
+  priority        TicketPriority @default(medium)
+  message         String
+  status          TicketStatus   @default(open)
+  assignedTo      String?        @map("assigned_to")
+  hubspotSynced   Boolean        @default(false) @map("hubspot_synced")
+  hubspotSyncedAt DateTime?      @map("hubspot_synced_at")
+  hubspotError    String?        @map("hubspot_error")
+  submittedAt     DateTime       @default(now()) @map("submitted_at")
+  updatedAt       DateTime       @updatedAt @map("updated_at")
+
+  @@index([status, priority])
+  @@index([submittedAt])
+  @@map("support_tickets")
+}
+
+model NewsletterSubscriber {
+  id              String           @id @default(cuid())
+  email           String           @unique
+  sourcePage      String           @map("source_page")
+  status          SubscriberStatus @default(active)
+  hubspotSynced   Boolean          @default(false) @map("hubspot_synced")
+  hubspotSyncedAt DateTime?        @map("hubspot_synced_at")
+  hubspotError    String?          @map("hubspot_error")
+  subscribedAt    DateTime         @default(now()) @map("subscribed_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
+
+  @@index([status])
+  @@map("newsletter_subscribers")
+}
+
+model PartnerRegistration {
+  id              String        @id @default(cuid())
+  name            String
+  email           String
+  company         String
+  cloudEcosystem  String        @map("cloud_ecosystem")
+  orgType         String        @map("org_type")
+  focusArea       String        @map("focus_area")
+  jobTitle        String?       @map("job_title")
+  division        String?
+  officeLocation  String?       @map("office_location")
+  referralSource  String?       @map("referral_source")
+  message         String?
+  consent         Boolean       @default(false)
+  status          PartnerStatus @default(pending)
+  hubspotSynced   Boolean       @default(false) @map("hubspot_synced")
+  hubspotSyncedAt DateTime?     @map("hubspot_synced_at")
+  hubspotError    String?       @map("hubspot_error")
+  submittedAt     DateTime      @default(now()) @map("submitted_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+
+  @@index([status])
+  @@index([submittedAt])
+  @@map("partner_registrations")
+}
+
+model CareerRole {
+  id              String        @id @default(cuid())
+  slug            String        @unique
+  code            String
+  shortRegion     String        @map("short_region")
+  title           String
+  fullTitle       String        @map("full_title")
+  applyOption     String        @map("apply_option")
+  cardLocation    String        @map("card_location")
+  detailLocation  String        @map("detail_location")
+  workMode        String        @map("work_mode")
+  ecosystems      String[]      @default([])
+  cardSummary     String        @map("card_summary")
+  aboutRole       String        @map("about_role")
+  ownership       Json
+  whoYouAreIntro  String?       @map("who_you_are_intro")
+  whoYouAre       Json          @map("who_you_are")
+  whoYouAreOutro  String?       @map("who_you_are_outro")
+  workEnvironment Json?         @map("work_environment")
+  whatYouWillGain Json          @map("what_you_will_gain")
+  howToApply      String        @map("how_to_apply")
+  accent          String        @default("sky")
+  status          PublishStatus @default(published)
+  sortOrder       Int           @default(0) @map("sort_order")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+
+  applications CareerApplication[]
+
+  @@index([status, sortOrder])
+  @@map("career_roles")
+}
+
+model CareerApplication {
+  id          String                  @id @default(cuid())
+  roleId      String?                 @map("role_id")
+  roleTitle   String                  @map("role_title")
+  firstName   String                  @map("first_name")
+  lastName    String                  @map("last_name")
+  email       String
+  linkedinUrl String                  @map("linkedin_url")
+  location    String?
+  whyRole     String?                 @map("why_role")
+  background  String?
+  status      CareerApplicationStatus @default(new)
+  notes       String?
+  submittedAt DateTime                @default(now()) @map("submitted_at")
+  updatedAt   DateTime                @updatedAt @map("updated_at")
+
+  role CareerRole? @relation(fields: [roleId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([submittedAt])
+  @@map("career_applications")
+}
+
+// ─── 5. AI CHATBOT, RAG INDEX & KNOWLEDGE DOCS ────────────────────────────────
+
+enum ChatMessageSender {
+  visitor
+  bot
+}
+
+enum KnowledgeDocSource {
+  website
+  company_docs
+  upload
+}
+
+enum RagSyncStatus {
+  idle
+  crawling
+  embedding
+  synced
+  stale
+  failed
+}
+
+model ChatSession {
+  id                 String    @id @default(cuid())
+  sessionId          String    @unique @map("session_id")
+  visitorId          String?   @map("visitor_id")
+  visitorName        String?   @map("visitor_name")
+  company            String?
+  pageUri            String?   @map("page_uri")
+  bedrockSessionId   String?   @map("bedrock_session_id")
+  leadCaptured       Boolean   @default(false) @map("lead_captured")
+  leadEmail          String?   @map("lead_email")
+  calendlyTriggered  Boolean   @default(false) @map("calendly_triggered")
+  supportTicketRef   String?   @map("support_ticket_ref")
+  messageCount       Int       @default(0) @map("message_count")
+  visitorLocation    String?   @map("visitor_location")
+  endReason          String?   @map("end_reason")
+  feedbackRating     Int?      @map("feedback_rating")
+  feedbackComment    String?   @map("feedback_comment")
+  feedbackAt         DateTime? @map("feedback_at")
+  startedAt          DateTime  @default(now()) @map("started_at")
+  endedAt            DateTime? @map("ended_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  messages ChatMessage[]
+
+  @@index([startedAt])
+  @@index([leadCaptured])
+  @@map("chat_sessions")
+}
+
+model ChatMessage {
+  id        String            @id @default(cuid())
+  sessionId String            @map("session_id")
+  sender    ChatMessageSender
+  text      String
+  citations Json?
+  actions   Json?
+  createdAt DateTime          @default(now()) @map("created_at")
+
+  session ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, createdAt])
+  @@map("chat_messages")
+}
+
+model KnowledgeDocument {
+  id          String             @id @default(cuid())
+  title       String
+  source      KnowledgeDocSource @default(upload)
+  s3Key       String             @map("s3_key")
+  contentType String             @default("text/markdown") @map("content_type")
+  byteSize    Int                @default(0) @map("byte_size")
+  pageUrl     String?            @map("page_url")
+  checksum    String?
+  status      PublishStatus      @default(published)
+  uploadedBy  String?            @map("uploaded_by")
+  lastSyncedAt DateTime?         @map("last_synced_at")
+  createdAt   DateTime           @default(now()) @map("created_at")
+  updatedAt   DateTime           @updatedAt @map("updated_at")
+
+  @@unique([s3Key])
+  @@index([source, status])
+  @@map("knowledge_documents")
+}
+
+model RagIndexState {
+  id             String        @id @default("default")
+  totalPages     Int           @default(0) @map("total_pages")
+  indexedPages   Int           @default(0) @map("indexed_pages")
+  totalChunks    Int           @default(0) @map("total_chunks")
+  totalDocuments Int           @default(0) @map("total_documents")
+  vectorDbStatus RagSyncStatus @default(idle) @map("vector_db_status")
+  crawlerStatus  RagSyncStatus @default(idle) @map("crawler_status")
+  lastIndexedAt  DateTime?     @map("last_indexed_at")
+  lastError      String?       @map("last_error")
+  bedrockKbId    String?       @map("bedrock_kb_id")
+  ingestionJobId String?       @map("ingestion_job_id")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  @@map("rag_index_state")
+}

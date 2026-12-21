@@ -11,6 +11,8 @@ import {
   Radio,
   FileCheck2,
   CheckCircle2,
+  Handshake,
+  ShieldCheck,
 } from "lucide-react";
 import { PartnerDossier } from "./partnersData";
 
@@ -37,6 +39,22 @@ export default function PartnerDrawer({
   onClose,
 }: PartnerDrawerProps) {
   const drawerRef = useRef<HTMLDivElement>(null);
+  const contentScrollRef = useRef<HTMLDivElement>(null);
+
+  // Always reset scroll container to top when drawer/dossier opens
+  useEffect(() => {
+    if (isOpen) {
+      if (contentScrollRef.current) {
+        contentScrollRef.current.scrollTop = 0;
+      }
+      const timer = setTimeout(() => {
+        if (contentScrollRef.current) {
+          contentScrollRef.current.scrollTop = 0;
+        }
+      }, 50);
+      return () => clearTimeout(timer);
+    }
+  }, [isOpen, partner?.id]);
 
   // SME Hyperscaler Form State
   const [firstName, setFirstName] = useState("");
@@ -107,20 +125,53 @@ export default function PartnerDrawer({
     );
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    setTimeout(() => {
+    try {
+      const ecosystem = partner?.name?.includes("AWS") || partner?.name?.includes("Amazon")
+        ? "AWS"
+        : partner?.name?.includes("Microsoft") || partner?.name?.includes("Azure")
+        ? "Azure"
+        : partner?.name?.includes("Google")
+        ? "Google Cloud"
+        : "Multi-Cloud";
+
+      const res = await fetch("/api/partners", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          firstName,
+          lastName,
+          email,
+          company: partner?.name || "Hyperscaler Partner",
+          cloudEcosystem: ecosystem,
+          orgType: partner?.categoryLabel || "Hyperscaler Partner",
+          focusArea: selectedInvites.join(", ") || "Co-Sell Enablement",
+          jobTitle,
+          division,
+          officeLocation,
+          referralSource,
+          message,
+          consent,
+          pageUri: typeof window !== "undefined" ? window.location.href : undefined,
+        }),
+      });
+      if (res.ok) {
+        setIsSubmitted(true);
+      }
+    } finally {
       setIsSubmitting(false);
-      setIsSubmitted(true);
-    }, 700);
+    }
   };
 
   return (
     <div
-      className={`fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-5 lg:p-8 transition-opacity duration-200 ${
-        isOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
-      }`}
+      className={`fixed inset-0 z-[120] transition-opacity duration-300 ${
+        isHyperscaler
+          ? "flex justify-end p-0"
+          : "flex items-center justify-center p-3 sm:p-5 lg:p-8"
+      } ${isOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}
       aria-hidden={!isOpen}
       role="dialog"
       aria-modal="true"
@@ -128,15 +179,21 @@ export default function PartnerDrawer({
       {/* Clickable Dimmed Backdrop */}
       <div
         onClick={onClose}
-        className="fixed inset-0 bg-slate-950/65 backdrop-blur-sm transition-opacity"
+        className="fixed inset-0 bg-slate-950/65 backdrop-blur-sm transition-opacity cursor-pointer"
       />
 
-      {/* Floating Modal on Top of Page */}
+      {/* Floating Modal on Top of Page (Strategic Alliance) OR Right Slide-In Half Dossier (Hyperscaler Form) */}
       <div
         ref={drawerRef}
-        className={`relative w-full max-w-5xl xl:max-w-6xl max-h-[92vh] rounded-3xl shadow-[0_25px_80px_-12px_rgba(15,23,42,0.4),0_0_0_1px_rgba(15,23,42,0.08)] flex flex-col z-10 overflow-hidden transform transition-all duration-200 ease-out ${
-          isOpen ? "scale-100 opacity-100 translate-y-0" : "scale-95 opacity-0 translate-y-4"
-        }`}
+        className={
+          isHyperscaler
+            ? `relative w-full sm:w-[560px] md:w-[52vw] lg:w-[48vw] xl:w-[45vw] h-full max-h-screen bg-white rounded-l-3xl shadow-[-20px_0_60px_rgba(15,23,42,0.35)] flex flex-col z-10 overflow-hidden transform transition-transform duration-300 ease-out ${
+                isOpen ? "translate-x-0" : "translate-x-full"
+              }`
+            : `relative w-full max-w-5xl xl:max-w-6xl max-h-[92vh] rounded-3xl shadow-[0_25px_80px_-12px_rgba(15,23,42,0.4),0_0_0_1px_rgba(15,23,42,0.08)] flex flex-col z-10 overflow-hidden transform transition-all duration-200 ease-out ${
+                isOpen ? "scale-100 opacity-100 translate-y-0" : "scale-95 opacity-0 translate-y-4"
+              }`
+        }
       >
         {/* Universal Architectural Grid Checks & Brand Ambient Gradient Glows inside Modal */}
         <div className="absolute inset-0 bg-white -z-20" />
@@ -146,102 +203,141 @@ export default function PartnerDrawer({
         <div className="absolute top-[55%] -right-[10%] w-[480px] h-[480px] rounded-full bg-gradient-to-tl from-[#FA0F9C]/14 via-[#FA0F9C]/5 to-transparent blur-[120px] pointer-events-none -z-10" />
         <div className="absolute inset-0 bg-grid-checks opacity-70 pointer-events-none -z-10" />
 
-        {/* Top Minimal Sticky Header Bar with Close X Button */}
-        <div className="shrink-0 px-6 sm:px-8 py-3.5 border-b border-slate-200/80 bg-white/90 backdrop-blur-md flex items-center justify-between z-20">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-slate-500">Partner Details</span>
-            <span className="text-xs text-slate-300">/</span>
-            <span className="text-xs sm:text-sm font-extrabold text-slate-900">{partner.name}</span>
+        {/* Top Header Bar Matching Universal Dossier Layout */}
+        <div className="shrink-0 px-6 sm:px-8 py-4 border-b border-slate-200/90 bg-white/95 backdrop-blur-md flex items-center justify-between z-20 select-none">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-full bg-sky-50 text-[#008BF8] border border-sky-100 flex items-center justify-center shrink-0">
+              <Handshake className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="font-extrabold text-slate-900 text-sm leading-tight">
+                {isHyperscaler ? "Hyperscaler Field SME" : "Strategic Alliance"}
+              </div>
+              <div className="text-xs text-slate-500 font-normal">
+                {partner.name} &middot; Co-Sell &amp; Ecosystem Collaboration
+              </div>
+            </div>
           </div>
 
-          {/* Top-Right Just X Button */}
           <button
             type="button"
             onClick={onClose}
-            className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-950 flex items-center justify-center transition-all cursor-pointer shrink-0 shadow-2xs hover:scale-105 active:scale-95 border border-slate-200/80"
-            aria-label="Close"
+            className="flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-slate-900 transition-colors px-3 py-1.5 rounded-full hover:bg-slate-100 border border-slate-200/70 cursor-pointer"
+            aria-label="Close dossier"
           >
-            <X className="w-5 h-5 stroke-[2.5]" />
+            <span>Close</span>
+            <X className="w-4 h-4 stroke-[2.5]" />
           </button>
         </div>
 
-        {/* Scrollable Modal Content */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
-          <div className="max-w-4xl mx-auto space-y-6 sm:space-y-8">
+        {/* Scrollable Modal / Half Drawer Content */}
+        <div ref={contentScrollRef} className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-7">
+          <div className={isHyperscaler ? "max-w-xl mx-auto space-y-6" : "max-w-4xl mx-auto space-y-6 sm:space-y-8"}>
 
-            {/* 1. CLEAN INSIDE HERO (Matching Live Site) */}
-            <div
-              className="relative overflow-hidden rounded-3xl border border-sky-200/90 p-6 sm:p-8 lg:p-10 shadow-sm"
-              style={{
-                background:
-                  "linear-gradient(135deg, #BAE6FD 0%, #CEEAFE 30%, #E2F2FE 60%, #EDF6FE 85%, #F2F8FE 100%)",
-              }}
-            >
-              {/* Subtle Architectural Checks inside Hero */}
-              <div className="absolute inset-0 bg-grid-checks opacity-50 pointer-events-none" />
-
-              <div className="relative z-10 space-y-5">
-                {/* Duo-Brand Logo Lockup: SaaSNova × Partner Logo (Identical to Live Site) */}
-                <div className="flex items-center gap-3.5">
-                  <div className="bg-white rounded-xl h-14 w-28 sm:h-16 sm:w-36 p-2.5 flex items-center justify-center shadow-xs border border-sky-100">
-                    <Image
-                      src="/logo-color.png"
-                      alt="SaaSNova"
-                      width={120}
-                      height={40}
-                      className="max-h-8 max-w-full object-contain"
-                    />
-                  </div>
-                  <span className="text-slate-400 font-light text-2xl">×</span>
-                  <div className="bg-white rounded-xl h-14 w-28 sm:h-16 sm:w-36 p-2.5 flex items-center justify-center shadow-xs border border-sky-100">
-                    <Image
-                      src={partner.logo}
-                      alt={partner.name}
-                      width={120}
-                      height={40}
-                      className="max-h-8 max-w-full object-contain"
-                    />
-                  </div>
+            {/* ── HYPERSCALER REGISTRATION HEADER (ALL 3 FORMS: AWS, Azure, GCP) ── */}
+            {isHyperscaler ? (
+              <div className="border-b border-slate-200/90 pb-6 space-y-3 text-center">
+                {/* Clean logos without background */}
+                <div className="flex items-center justify-center gap-5 py-1">
+                  <Image
+                    src="/logo-color.png"
+                    alt="SaaSNova"
+                    width={140}
+                    height={45}
+                    className="h-8 sm:h-9 w-auto object-contain"
+                  />
+                  <span className="text-slate-300 font-light text-2xl select-none">×</span>
+                  <Image
+                    src={partner.logo}
+                    alt={partner.name}
+                    width={120}
+                    height={45}
+                    className="h-8 sm:h-9 w-auto object-contain"
+                  />
                 </div>
 
-                {/* Hero Title & Subtitle */}
-                <div className="space-y-2.5">
-                  <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-950 tracking-tight leading-tight">
-                    {partner.drawerTitle}
+                {/* Proper Title with thick black line above & below as visual differentiator */}
+                <div className="border-t-[2.5px] border-b-[2.5px] border-slate-950 py-3 sm:py-3.5 my-3 max-w-2xl mx-auto">
+                  <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-950 tracking-tight font-serif">
+                    {partner.id === "aws-gtm"
+                      ? "AWS Partner & SME GTM Registration"
+                      : partner.id === "azure-gtm"
+                      ? "Azure Partner & SME GTM Registration"
+                      : "GCP Partner & SME GTM Registration"}
                   </h2>
-                  <p className="text-sm sm:text-base text-slate-700 leading-relaxed font-normal max-w-3xl">
+                </div>
+
+                {/* Clear Purpose Description on Why This Form Exists */}
+                <p className="text-xs sm:text-sm text-slate-600 max-w-2xl mx-auto leading-relaxed font-normal">
+                  {partner.id === "aws-gtm"
+                    ? "Fill out the form to receive targeted invitations for AWS-focused GTM speaking opportunities, co-sell enablement sessions, ISV advisory panels, and founder roundtables."
+                    : partner.id === "azure-gtm"
+                    ? "Fill out the form to receive targeted invitations for Azure-focused GTM sessions, co-sell enablement workshops, ISV advisory panels, and founder roundtables."
+                    : "Fill out the form to receive targeted invitations for Partner Advantage GTM sessions, co-sell enablement workshops, and cloud ecosystem networking."}
+                </p>
+              </div>
+            ) : (
+              /* Strategic Alliances Header (Clean Masthead with Logos without BG, Thick Black Line Differentiator, No Eyebrow, No Subtitle, Hero Removed) */
+              <div className="border-b border-slate-200/90 pb-6 space-y-3 text-center">
+                {/* Clean logos without background */}
+                <div className="flex items-center justify-center gap-5 py-1">
+                  <Image
+                    src="/logo-color.png"
+                    alt="SaaSNova"
+                    width={140}
+                    height={45}
+                    className="h-8 sm:h-9 w-auto object-contain"
+                  />
+                  <span className="text-slate-300 font-light text-2xl select-none">×</span>
+                  <Image
+                    src={partner.logo}
+                    alt={partner.name}
+                    width={120}
+                    height={45}
+                    className="h-8 sm:h-9 w-auto object-contain"
+                  />
+                </div>
+
+                {/* Proper Alliance Title with thick black line above & below as visual differentiator */}
+                <div className="border-t-[2.5px] border-b-[2.5px] border-slate-950 py-3 sm:py-3.5 my-3 max-w-2xl mx-auto">
+                  <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-950 tracking-tight font-serif">
+                    {partner.drawerTitle || `${partner.name} Strategic Alliance`}
+                  </h2>
+                </div>
+
+                {/* Clear Strategic Purpose Description */}
+                {partner.drawerSubtitle && (
+                  <p className="text-xs sm:text-sm text-slate-600 max-w-2xl mx-auto leading-relaxed font-normal">
                     {partner.drawerSubtitle}
                   </p>
-                </div>
+                )}
 
-                {/* Clean Hero Action Buttons */}
-                {!isHyperscaler && (
-                  <div className="pt-1 flex flex-wrap items-center gap-3">
+                {/* Clean Direct Action Buttons */}
+                <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+                  <Link
+                    href={partner.primaryCtaUrl || CALENDLY_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-6 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm text-white bg-[#FA0F9C] hover:bg-[#E60085] shadow-[0_4px_16px_rgba(250,15,156,0.35)] transition-all flex items-center gap-2 cursor-pointer select-none active:scale-[0.98]"
+                  >
+                    <Calendar className="w-4 h-4" />
+                    <span>{partner.primaryCtaLabel || "Book a 30-min Execution Strategy Session"}</span>
+                  </Link>
+
+                  {partner.partnerWebsiteUrl && (
                     <Link
-                      href={partner.primaryCtaUrl || CALENDLY_URL}
+                      href={partner.partnerWebsiteUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-6 py-3 rounded-xl font-extrabold text-xs sm:text-sm text-white bg-[#FA0F9C] hover:bg-[#E60085] shadow-[0_4px_16px_rgba(250,15,156,0.35)] transition-all flex items-center gap-2 cursor-pointer select-none active:scale-[0.98]"
+                      className="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-slate-800 bg-white hover:bg-slate-50 border border-slate-200/90 shadow-2xs transition-colors flex items-center gap-2"
                     >
-                      <Calendar className="w-4 h-4" />
-                      <span>{partner.primaryCtaLabel || "Book a 30-min Execution Strategy Session"}</span>
+                      <span>{partner.partnerWebsiteLabel || `Visit ${partner.name}`}</span>
+                      <ExternalLink className="w-3.5 h-3.5 text-slate-500" />
                     </Link>
-
-                    {partner.partnerWebsiteUrl && (
-                      <Link
-                        href={partner.partnerWebsiteUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-5 py-3 rounded-xl font-bold text-xs sm:text-sm text-slate-800 bg-white hover:bg-slate-50 border border-slate-200/90 shadow-2xs transition-colors flex items-center gap-2"
-                      >
-                        <span>{partner.partnerWebsiteLabel || `Visit ${partner.name}`}</span>
-                        <ExternalLink className="w-3.5 h-3.5 text-slate-500" />
-                      </Link>
-                    )}
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
-            </div>
+            )}
 
             {/* 2. WHAT ISVs GET (Word-to-Word from Live Site) */}
             {partner.whatIsvsGetTitle && (
@@ -566,7 +662,7 @@ export default function PartnerDrawer({
 
             {/* 12. HYPERSCALER FORM (AWS, Azure, GCP only) */}
             {isHyperscaler && (
-              <div className="bg-white/95 rounded-3xl border border-slate-200/90 p-6 sm:p-10 shadow-sm">
+              <div className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-7 shadow-xs">
                 {isSubmitted ? (
                   <div className="p-8 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-center space-y-3">
                     <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-xs">

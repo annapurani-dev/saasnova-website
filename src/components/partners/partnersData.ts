@@ -475,6 +475,8 @@ export const PARTNERS_REGISTRY: Record<string, PartnerDossier> = {
       "Unifying enterprise deployment frameworks with continuous commercial alignment to solidify cloud marketplace adoption strategies.",
     logo: "/pronix.svg",
     accentColor: "from-emerald-500/20 to-teal-500/10 border-emerald-300/40 text-[#10B981]",
+    partnerWebsiteUrl: "https://pronixinc.com",
+    partnerWebsiteLabel: "Visit Pronix",
     primaryCtaUrl: "https://calendly.com/jen-saasnova/founder-strategy-session-scale-your-gtm-via-aws?month=2026-03",
     primaryCtaLabel: "Book a Discovery Call",
     stats: [
@@ -548,6 +550,8 @@ export const PARTNERS_REGISTRY: Record<string, PartnerDossier> = {
       "Combining Carahsoft's massive public sector and technology ecosystem with SaaSNova's hands-on AWS Marketplace execution to scale ISV revenue through the channel.",
     logo: "/carahsoft.svg",
     accentColor: "from-pink-500/20 to-rose-500/10 border-pink-300/40 text-[#FA0F9C]",
+    partnerWebsiteUrl: "https://www.carahsoft.com",
+    partnerWebsiteLabel: "Visit Carahsoft",
     primaryCtaUrl: "https://calendly.com/jen-saasnova/aws-marketplace-storefront-strategy-meeting",
     primaryCtaLabel: "Book a Discovery Call",
     stats: [

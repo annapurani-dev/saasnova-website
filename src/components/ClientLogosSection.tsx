@@ -3,37 +3,31 @@
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 
-const CLIENT_LOGOS = [
-  { name: "New Relic", src: "/newrelic.svg" },
-  { name: "Druva", src: "/Druva_Logo_tagline_Color.svg" },
-  { name: "Freshworks", src: "/freshworks-logo-png.png" },
-  { name: "Postman", src: "/postman.svg" },
-  { name: "HashiCorp", src: "/hashicorp-ar21.svg" },
-  { name: "Arctic Wolf", src: "/arcticwolf.png" },
-  { name: "ClickHouse", src: "/clickhouse-1.svg" },
-  { name: "ZoomInfo", src: "/zoominfo.svg" },
-  { name: "Safe", src: "/safe.svg" },
-  { name: "Denodo", src: "/denodo.svg" },
-  { name: "Jamf", src: "/jamf.png" },
-];
+interface ClientLogoItem {
+  name: string;
+  src: string;
+}
 
-const REPEATED_LOGOS = [
-  ...CLIENT_LOGOS,
-  ...CLIENT_LOGOS,
-  ...CLIENT_LOGOS,
-  ...CLIENT_LOGOS,
-];
+interface ClientLogosSectionProps {
+  logos: ClientLogoItem[];
+  headline?: string;
+}
 
-export default function ClientLogosSection() {
+export default function ClientLogosSection({
+  logos,
+  headline = "Trusted by 100+ SaaS ISVs Scaling with Hyperscalers",
+}: ClientLogosSectionProps) {
+  const repeatedLogos = [...logos, ...logos, ...logos, ...logos];
   const containerRef = useRef<HTMLDivElement>(null);
   const itemsRef = useRef<(HTMLDivElement | null)[]>([]);
   const offsetRef = useRef(0);
   const isHoveredRef = useRef(false);
 
   useEffect(() => {
+    if (!logos.length) return;
     let animationFrameId: number;
-    const ITEM_WIDTH = 250;
-    const LOOP_WIDTH = CLIENT_LOGOS.length * ITEM_WIDTH;
+    const ITEM_WIDTH = 260;
+    const LOOP_WIDTH = logos.length * ITEM_WIDTH;
     const BASE_SPEED = 0.75;
 
     const updateMarquee = () => {
@@ -62,7 +56,7 @@ export default function ClientLogosSection() {
     return () => {
       cancelAnimationFrame(animationFrameId);
     };
-  }, []);
+  }, [logos.length]);
 
   return (
     <div className="relative max-w-7xl mx-auto w-full select-none space-y-3 sm:space-y-3.5">
@@ -70,14 +64,14 @@ export default function ClientLogosSection() {
       <div className="flex items-center justify-center gap-3 sm:gap-5 px-4 text-center">
         <div className="h-px w-8 sm:w-20 bg-gradient-to-r from-transparent via-slate-300 to-slate-400" />
         <h2 className="text-xs sm:text-sm lg:text-[15px] font-bold uppercase tracking-[0.16em] text-slate-800 font-display">
-          Trusted by 100+ SaaS ISVs Scaling with Hyperscalers
+          {headline}
         </h2>
         <div className="h-px w-8 sm:w-20 bg-gradient-to-l from-transparent via-slate-300 to-slate-400" />
       </div>
 
-      {/* ── Full-Width Symmetrical Logo Marquee Stadium Plinth ── */}
+      {/* ── Logo Marquee (Direct Logos, Zero Background / Square / Pill) ── */}
       <div
-        className="relative flex items-center overflow-hidden rounded-full border border-slate-200/80 bg-white shadow-[0_4px_20px_rgba(15,23,42,0.04)] py-2 sm:py-2.5 px-4"
+        className="relative flex items-center overflow-hidden py-2 sm:py-3 px-2"
         onMouseEnter={() => {
           isHoveredRef.current = true;
         }}
@@ -86,11 +80,11 @@ export default function ClientLogosSection() {
         }}
       >
         {/* Soft edge gradient fades */}
-        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-20 sm:w-28 rounded-l-full bg-gradient-to-r from-white via-white/80 to-transparent" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-20 sm:w-28 rounded-r-full bg-gradient-to-l from-white via-white/80 to-transparent" />
+        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-20 sm:w-28 bg-gradient-to-r from-[#F0F7FE]/90 to-transparent" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-20 sm:w-28 bg-gradient-to-l from-[#F0F7FE]/90 to-transparent" />
 
-        <div ref={containerRef} className="relative h-14 sm:h-16 w-full overflow-hidden select-none">
-          {REPEATED_LOGOS.map((client, idx) => (
+        <div ref={containerRef} className="relative h-16 sm:h-20 w-full overflow-hidden select-none">
+          {repeatedLogos.map((client, idx) => (
             <div
               key={`logo-${client.name}-${idx}`}
               ref={(el) => {
@@ -100,25 +94,25 @@ export default function ClientLogosSection() {
                 position: "absolute",
                 top: "50%",
                 left: 0,
-                width: 220,
+                width: 230,
                 willChange: "transform, opacity",
               }}
               className="flex items-center justify-center"
             >
-              {/* Symmetrical Logo Capsule */}
-              <div className="flex h-[46px] w-[170px] items-center justify-center rounded-full border border-slate-200/80 bg-[#F8FAFC]/90 px-4 shadow-2xs transition-all hover:bg-white hover:border-slate-300 hover:shadow-xs">
+              {/* Bare Logo Placement (High-Visibility Sizing, No Box, No Pill, No Background) */}
+              <div className="flex h-14 sm:h-16 w-[190px] sm:w-[220px] items-center justify-center transition-all hover:scale-110">
                 <Image
                   src={client.src}
                   alt={client.name}
-                  width={150}
-                  height={36}
+                  width={180}
+                  height={48}
                   style={{ width: "auto", height: "auto" }}
                   className={`object-contain transition-transform ${
                     client.name === "Arctic Wolf"
-                      ? "max-h-8 sm:max-h-9 scale-125"
+                      ? "max-h-11 sm:max-h-13 scale-110"
                       : client.name === "Postman"
-                      ? "max-h-5 sm:max-h-6"
-                      : "max-h-6 sm:max-h-7 max-w-[85%]"
+                      ? "max-h-8 sm:max-h-9"
+                      : "max-h-9 sm:max-h-11 max-w-[90%]"
                   }`}
                 />
               </div>
