@@ -1815,7 +1815,7 @@ export default function AdminDashboardPage() {
       description: "Meet the SaaSNova executive operator team in person...",
       tag: "Hyperscaler Summit",
       isUpcoming: true,
-      rsvpUrl: "https://calendly.com/jen-saasnova/30min",
+      rsvpUrl: "https://calendly.com/jen-saasnova/founder-strategy-session-scale-your-gtm-via-aws",
     };
     setEvents((prev) => [newEvent, ...prev]);
     showToast(`Added event: "${newEvent.title}"`);

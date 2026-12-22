@@ -69,7 +69,7 @@ export default function AdminResourcesStageView({
           headline: "Ready to scale your cloud marketplace revenue?",
           subtitle: "Join 100+ enterprise ISVs co-selling with AWS, Azure, and Google Cloud.",
           ctaText: "Book Strategy Call",
-          ctaLink: "https://calendly.com/jen-saasnova/strategy-session",
+          ctaLink: "https://calendly.com/jen-saasnova/founder-strategy-session-scale-your-gtm-via-aws",
         };
 
   return (

@@ -1192,7 +1192,7 @@ export const DEFAULT_ANNOUNCEMENT_STRIP: AnnouncementStripConfig = {
   badge: "NEW LAUNCH",
   text: "SaaSNova × SaaSiFy: First AWS Partner Starter Bundle.",
   linkText: "View Bundle",
-  linkUrl: "https://calendly.com/jen-saasnova/30min",
+  linkUrl: "https://calendly.com/jen-saasnova/founder-strategy-session-scale-your-gtm-via-aws",
   activeId: "ann-starter-bundle",
   items: [
     {
@@ -1200,7 +1200,7 @@ export const DEFAULT_ANNOUNCEMENT_STRIP: AnnouncementStripConfig = {
       badge: "NEW LAUNCH",
       text: "SaaSNova × SaaSiFy: First AWS Partner Starter Bundle.",
       linkText: "View Bundle",
-      linkUrl: "https://calendly.com/jen-saasnova/30min",
+      linkUrl: "https://calendly.com/jen-saasnova/founder-strategy-session-scale-your-gtm-via-aws",
       enabled: true,
       openInNewTab: true,
     },
@@ -1210,7 +1210,7 @@ export const DEFAULT_ANNOUNCEMENT_STRIP: AnnouncementStripConfig = {
 // ─── 8. GLOBAL HEADER & NAVBAR DEFAULT ───
 export const DEFAULT_GLOBAL_HEADER: GlobalHeaderConfig = {
   ctaButtonText: "Book Strategy Call",
-  ctaButtonUrl: "https://calendly.com/jen-saasnova/30min",
+  ctaButtonUrl: "https://calendly.com/jen-saasnova/founder-strategy-session-scale-your-gtm-via-aws",
   navLinks: DEFAULT_NAV_LINKS,
 };
 
@@ -1247,8 +1247,8 @@ export const DEFAULT_GLOBAL_FOOTER: GlobalFooterConfig = {
       { label: "Client Support", href: "/support" },
     ],
     legal: [
-      { label: "Privacy Policy", href: "#privacy" },
-      { label: "Terms of Use", href: "#terms" },
+      { label: "Privacy Policy", href: "/privacy" },
+      { label: "Terms of Use", href: "/terms" },
     ],
   },
 };
