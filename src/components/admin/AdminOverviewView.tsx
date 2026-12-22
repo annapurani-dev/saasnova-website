@@ -16,6 +16,7 @@ import type {
   PartnerRegistrationItem,
   AdminTab,
 } from "@/types/admin";
+import AdminWebsiteInsights from "@/components/admin/insights/AdminWebsiteInsights";
 
 interface AdminOverviewViewProps {
   operatorName: string;
@@ -134,6 +135,8 @@ export default function AdminOverviewView({
           );
         })}
       </div>
+
+      <AdminWebsiteInsights onNavigateTab={onNavigateTab} />
 
       {/* Recent Inbound Enquiries */}
       <div className="rounded-xl bg-white border border-slate-200/85 overflow-hidden">

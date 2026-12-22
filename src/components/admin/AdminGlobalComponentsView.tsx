@@ -151,7 +151,7 @@ export function AdminAnnouncementView({
               type="text"
               value={config.badge}
               onChange={(e) => handleUpdate("badge", e.target.value)}
-              placeholder="e.g. NEW LAUNCH"
+              placeholder="Enter badge label"
               className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white hover:border-slate-300 focus:bg-white focus:border-[#008BF8] focus:ring-2 focus:ring-[#008BF8]/15 focus:outline-hidden transition-all text-slate-900"
             />
           </div>
@@ -165,7 +165,7 @@ export function AdminAnnouncementView({
               type="text"
               value={config.linkText}
               onChange={(e) => handleUpdate("linkText", e.target.value)}
-              placeholder="e.g. View Bundle"
+              placeholder="Enter button label"
               className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white hover:border-slate-300 focus:bg-white focus:border-[#008BF8] focus:ring-2 focus:ring-[#008BF8]/15 focus:outline-hidden transition-all text-slate-900"
             />
           </div>
@@ -179,7 +179,7 @@ export function AdminAnnouncementView({
               type="text"
               value={config.text}
               onChange={(e) => handleUpdate("text", e.target.value)}
-              placeholder="e.g. SaaSNova × SaaSiFy: First AWS Partner Starter Bundle."
+              placeholder="Enter announcement message"
               className="w-full px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl border border-slate-200 bg-white hover:border-slate-300 focus:bg-white focus:border-[#008BF8] focus:ring-2 focus:ring-[#008BF8]/15 focus:outline-hidden transition-all text-slate-900"
             />
           </div>
@@ -193,7 +193,7 @@ export function AdminAnnouncementView({
               type="text"
               value={config.linkUrl}
               onChange={(e) => handleUpdate("linkUrl", e.target.value)}
-              placeholder="e.g. https://calendly.com/... or /solutions/storefront"
+              placeholder="Enter a page route or full URL"
               className="w-full px-3.5 py-2 text-xs sm:text-sm font-mono rounded-xl border border-slate-200 bg-white hover:border-slate-300 focus:bg-white focus:border-[#008BF8] focus:ring-2 focus:ring-[#008BF8]/15 focus:outline-hidden transition-all text-slate-900"
             />
           </div>
@@ -516,9 +516,9 @@ export function AdminFooterView({
               {(config.cloudLogos && config.cloudLogos.length > 0
                 ? config.cloudLogos
                 : [
-                    { name: "AWS", src: "/aws-logo.png" },
-                    { name: "Azure", src: "/azure-logo.png" },
-                    { name: "GCP", src: "/gcp-logo.png" },
+                    { name: "AWS", src: "/media/logos/cloud/aws.svg" },
+                    { name: "Azure", src: "/media/logos/cloud/microsoft-azure.svg" },
+                    { name: "GCP", src: "/media/logos/cloud/google-cloud.svg" },
                   ]
               ).map((logo, idx) => (
                 <button
@@ -624,7 +624,7 @@ export function AdminFooterView({
               type="text"
               value={linkedinUrl}
               onChange={(e) => handleUpdateSocial("linkedin", e.target.value)}
-              placeholder="https://www.linkedin.com/company/saasnova/"
+              placeholder="Enter LinkedIn page URL"
               className="w-full px-3.5 py-2 text-xs sm:text-sm font-mono rounded-xl border border-slate-200 bg-white hover:border-slate-300 focus:bg-white focus:border-[#008BF8] focus:ring-2 focus:ring-[#008BF8]/15 focus:outline-hidden transition-all text-slate-900"
             />
           </div>
@@ -637,7 +637,7 @@ export function AdminFooterView({
               type="text"
               value={youtubeUrl}
               onChange={(e) => handleUpdateSocial("youtube", e.target.value)}
-              placeholder="https://www.youtube.com/@SaaSNovaGTM"
+              placeholder="Enter YouTube channel URL"
               className="w-full px-3.5 py-2 text-xs sm:text-sm font-mono rounded-xl border border-slate-200 bg-white hover:border-slate-300 focus:bg-white focus:border-[#008BF8] focus:ring-2 focus:ring-[#008BF8]/15 focus:outline-hidden transition-all text-slate-900"
             />
           </div>
@@ -679,7 +679,7 @@ export function AdminFooterView({
               type="text"
               value={newsletterTitle}
               onChange={(e) => handleUpdate("newsletterTitle", e.target.value)}
-              placeholder="The Nova Brief"
+              placeholder="Enter newsletter heading"
               className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white hover:border-slate-300 focus:bg-white focus:border-[#008BF8] focus:ring-2 focus:ring-[#008BF8]/15 focus:outline-hidden transition-all text-slate-900"
             />
           </div>
@@ -705,7 +705,7 @@ export function AdminFooterView({
               type="text"
               value={newsletterCtaText}
               onChange={(e) => handleUpdate("newsletterCtaText", e.target.value)}
-              placeholder="Join"
+              placeholder="Enter button label"
               className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white hover:border-slate-300 focus:bg-white focus:border-[#008BF8] focus:ring-2 focus:ring-[#008BF8]/15 focus:outline-hidden transition-all text-slate-900"
             />
           </div>
@@ -718,7 +718,7 @@ export function AdminFooterView({
               type="text"
               value={contactEmail}
               onChange={(e) => handleUpdate("contactEmail", e.target.value)}
-              placeholder="jen@saasnova.ai"
+              placeholder="Enter primary contact email"
               className="w-full px-3.5 py-2 text-xs sm:text-sm font-mono rounded-xl border border-slate-200 bg-white hover:border-slate-300 focus:bg-white focus:border-[#008BF8] focus:ring-2 focus:ring-[#008BF8]/15 focus:outline-hidden transition-all text-slate-900"
             />
           </div>
@@ -731,7 +731,7 @@ export function AdminFooterView({
               type="text"
               value={contactPhone}
               onChange={(e) => handleUpdate("contactPhone", e.target.value)}
-              placeholder="+1 (201) 755-5369"
+              placeholder="Enter phone number"
               className="w-full px-3.5 py-2 text-xs sm:text-sm font-mono rounded-xl border border-slate-200 bg-white hover:border-slate-300 focus:bg-white focus:border-[#008BF8] focus:ring-2 focus:ring-[#008BF8]/15 focus:outline-hidden transition-all text-slate-900"
             />
           </div>
@@ -744,7 +744,7 @@ export function AdminFooterView({
               type="text"
               value={supportEmail}
               onChange={(e) => handleUpdate("supportEmail", e.target.value)}
-              placeholder="support@saasnova.ai"
+              placeholder="Enter support email"
               className="w-full px-3.5 py-2 text-xs sm:text-sm font-mono rounded-xl border border-slate-200 bg-white hover:border-slate-300 focus:bg-white focus:border-[#008BF8] focus:ring-2 focus:ring-[#008BF8]/15 focus:outline-hidden transition-all text-slate-900"
             />
           </div>
@@ -853,7 +853,7 @@ export function AdminFooterView({
                     onChange={(e) =>
                       handleUpdateColumnLink(group.key, idx, "href", e.target.value)
                     }
-                    placeholder="/route or #anchor"
+                    placeholder="Enter a page route or #anchor"
                     className="w-full px-3 py-1.5 text-xs sm:text-sm font-mono rounded-lg border border-slate-200 bg-white focus:border-[#008BF8] focus:ring-2 focus:ring-[#008BF8]/15 focus:outline-hidden text-slate-700"
                   />
                   <button

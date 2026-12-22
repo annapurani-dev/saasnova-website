@@ -265,7 +265,7 @@ export default function AdminResourcesStageView({
                   type="text"
                   value={activeSection.name}
                   onChange={(e) => onUpdateSection(activeSectionIndex, "name", e.target.value)}
-                  placeholder="e.g. Blog"
+                  placeholder="Enter channel name"
                   className="w-full px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-900 rounded-xl border border-slate-200 bg-white hover:border-slate-300 focus:bg-white focus:border-[#008BF8] focus:ring-2 focus:ring-[#008BF8]/15 focus:outline-hidden transition-all"
                 />
               </div>
@@ -278,7 +278,7 @@ export default function AdminResourcesStageView({
                   type="text"
                   value={activeSection.eyebrow || ""}
                   onChange={(e) => onUpdateSection(activeSectionIndex, "eyebrow", e.target.value)}
-                  placeholder="e.g. Articles & Guides"
+                  placeholder="Enter heading pill text"
                   className="w-full px-3.5 py-2 text-xs sm:text-sm font-mono text-slate-800 rounded-xl border border-slate-200 bg-white hover:border-slate-300 focus:bg-white focus:border-[#008BF8] focus:ring-2 focus:ring-[#008BF8]/15 focus:outline-hidden transition-all"
                 />
               </div>
@@ -291,7 +291,7 @@ export default function AdminResourcesStageView({
                   type="text"
                   value={activeSection.headline || ""}
                   onChange={(e) => onUpdateSection(activeSectionIndex, "headline", e.target.value)}
-                  placeholder="e.g. SaaSNova Blog"
+                  placeholder="Enter channel heading"
                   className="w-full px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-900 rounded-xl border border-slate-200 bg-white hover:border-slate-300 focus:bg-white focus:border-[#008BF8] focus:ring-2 focus:ring-[#008BF8]/15 focus:outline-hidden transition-all"
                 />
               </div>
@@ -304,7 +304,7 @@ export default function AdminResourcesStageView({
                   rows={2}
                   value={activeSection.subtitle || ""}
                   onChange={(e) => onUpdateSection(activeSectionIndex, "subtitle", e.target.value)}
-                  placeholder="e.g. Articles & Guides"
+                  placeholder="Enter channel caption"
                   className="w-full px-3.5 py-2 text-xs sm:text-sm text-slate-700 rounded-xl border border-slate-200 bg-white hover:border-slate-300 focus:bg-white focus:border-[#008BF8] focus:ring-2 focus:ring-[#008BF8]/15 focus:outline-hidden transition-all leading-relaxed"
                 />
               </div>

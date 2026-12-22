@@ -1180,7 +1180,7 @@ export function AboutPageLiveEditor({
                 clients: { ...data.clients, moreBadgeTitle: e.target.value },
               })
             }
-            placeholder="More Badge Title (e.g. + 80 More)"
+            placeholder="Enter badge title"
             className={inputClass(
               data.clients.moreBadgeTitle !== (saved?.clients.moreBadgeTitle ?? "")
             )}
@@ -1926,7 +1926,7 @@ export function StorefrontPageLiveEditor({
                     id: `sf-brand-${Date.now().toString(36)}`,
                     company: "New Partner Brand",
                     shortName: "Partner",
-                    logoSrc: "/aws-logo.png",
+                    logoSrc: "/media/logos/cloud/aws.svg",
                     testimonials: [
                       {
                         name: "Executive Name",
@@ -2978,7 +2978,7 @@ export function SolutionsCatalogLiveEditor<K extends string>({
                           impactOutcomes: { ...active.impactOutcomes, metrics },
                         });
                       }}
-                      placeholder="Metric (e.g. 30 Days)"
+                      placeholder="Enter metric"
                       className={`${inputClass(false)} font-bold`}
                     />
                     {active.impactOutcomes.metrics.length > 1 && (

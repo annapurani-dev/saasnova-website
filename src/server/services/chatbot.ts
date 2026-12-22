@@ -9,7 +9,7 @@ import {
   getBedrockAgentRuntimeClient,
   isBedrockConfigured,
 } from "@/server/services/awsClients";
-import { createLeadInquiry } from "@/server/services/leads";
+import { syncChatLeadToHubSpot } from "@/server/services/leads";
 import type { ChatSessionItem, ChatSessionReviewStatus } from "@/types/admin";
 
 export class ChatSessionError extends Error {
@@ -105,32 +105,21 @@ export async function startChatSession(input: {
   const email = input.email.toLowerCase();
   const [firstName, ...rest] = input.name.trim().split(/\s+/);
 
-  const recentLead = await prisma.leadInquiry.findFirst({
+  const recentChat = await prisma.chatSession.findFirst({
     where: {
-      email,
-      submittedAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
+      leadEmail: email,
+      startedAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
     },
     select: { id: true },
   });
 
-  if (!recentLead) {
+  if (!recentChat) {
     try {
-      await createLeadInquiry({
+      await syncChatLeadToHubSpot({
         firstName,
         lastName: rest.join(" ") || "-",
         email,
-        company: input.company,
-        inquiryType: "lead",
-        targetCloud: "Not specified",
-        marketplaceStatus: "Not specified",
-        serviceInterest: "Spark Chatbot",
-        partnerOrgType: "",
-        partnerEcosystem: "",
-        partnerFocus: "",
-        jobTitle: "",
-        division: "",
-        officeLocation: "",
-        message: `Started a conversation with the Spark chatbot${input.pageUri ? ` on ${input.pageUri}` : ""}.`,
+        company: input.company.trim(),
         pageUri: input.pageUri,
       });
     } catch {
@@ -477,7 +466,7 @@ export async function handleChatMessage(input: {
 }
 
 export async function listChatSessions(limit = 150): Promise<ChatSessionItem[]> {
-  const [sessions, triageConfig] = await Promise.all([
+  const [sessions, triageConfig, chatBookings] = await Promise.all([
     prisma.chatSession.findMany({
       orderBy: { startedAt: "desc" },
       take: limit,
@@ -486,7 +475,15 @@ export async function listChatSessions(limit = 150): Promise<ChatSessionItem[]> 
       },
     }),
     prisma.globalConfig.findUnique({ where: { key: "chat_session_triage" } }),
+    prisma.calendlyBooking.findMany({
+      where: { status: { not: "cancelled" }, notes: { startsWith: "Chatbot session:" } },
+      select: { notes: true },
+    }),
   ]);
+
+  const bookedSessionIds = new Set(
+    chatBookings.map((b) => b.notes?.replace("Chatbot session:", "").trim()).filter(Boolean)
+  );
 
   const triageMap =
     triageConfig?.configData && typeof triageConfig.configData === "object"
@@ -527,6 +524,7 @@ export async function listChatSessions(limit = 150): Promise<ChatSessionItem[]> 
       leadCaptured: s.leadCaptured,
       leadEmail: s.leadEmail || undefined,
       calendlyTriggered: s.calendlyTriggered,
+      bookedCall: bookedSessionIds.has(s.sessionId),
       supportTicketRef: s.supportTicketRef || undefined,
       visitorLocation: s.visitorLocation || undefined,
       reviewStatus,

@@ -19,6 +19,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import NovaLiveBot from "@/components/NovaLiveBot";
+import { trackEvent } from "@/lib/trackEvent";
 
 interface ChatAction {
   type: "redirect" | "book" | "support" | "lead" | "link";
@@ -411,6 +412,7 @@ export default function ChatbotWidget({ pageUri }: ChatbotWidgetProps) {
   const toggleOpen = () => {
     if (!isOpen) {
       setShowConfetti(true);
+      trackEvent("chatbot_open", { cta_text: "launcher" });
       setTimeout(() => setShowConfetti(false), 900);
       setIsOpen(true);
       return;
@@ -430,7 +432,7 @@ export default function ChatbotWidget({ pageUri }: ChatbotWidgetProps) {
   const hasPreviousMessages = messages.some((msg) => msg.id !== "greeting");
 
   return (
-    <aside aria-label="SaaSNova AI Assistant" className="fixed bottom-5 right-5 z-50 sm:bottom-6 sm:right-6">
+    <aside aria-label="SaaSNova AI Assistant" data-ga-ignore-forms className="fixed bottom-5 right-5 z-50 sm:bottom-6 sm:right-6">
       {isOpen && (
         <div
           role="dialog"
@@ -514,7 +516,7 @@ export default function ChatbotWidget({ pageUri }: ChatbotWidgetProps) {
                           key: "name",
                           label: "Full name",
                           type: "text",
-                          placeholder: "Jane Cooper",
+                          placeholder: "Enter your full name",
                           autoComplete: "name",
                           Icon: User,
                         },
@@ -522,7 +524,7 @@ export default function ChatbotWidget({ pageUri }: ChatbotWidgetProps) {
                           key: "email",
                           label: "Work email",
                           type: "email",
-                          placeholder: "jane@company.com",
+                          placeholder: "Enter your work email",
                           autoComplete: "email",
                           Icon: Mail,
                         },
@@ -530,7 +532,7 @@ export default function ChatbotWidget({ pageUri }: ChatbotWidgetProps) {
                           key: "company",
                           label: "Company",
                           type: "text",
-                          placeholder: "Company name",
+                          placeholder: "Enter your company name",
                           autoComplete: "organization",
                           Icon: Building2,
                         },
@@ -775,7 +777,7 @@ export default function ChatbotWidget({ pageUri }: ChatbotWidgetProps) {
                     <textarea
                       value={feedbackText}
                       onChange={(e) => setFeedbackText(e.target.value)}
-                      placeholder="Anything you'd like to share? (optional)"
+                      placeholder="Enter your feedback (optional)"
                       rows={3}
                       maxLength={1000}
                       className="mt-3 w-full resize-none rounded-xl bg-[#F6F8FB] px-3.5 py-2.5 text-left text-[16px] text-[#0F1923] outline-none ring-1 ring-slate-200 transition placeholder:text-slate-400 focus:bg-white focus:ring-2 focus:ring-[#008BF8]/50 sm:text-[13px]"
@@ -847,7 +849,7 @@ export default function ChatbotWidget({ pageUri }: ChatbotWidgetProps) {
                   onKeyDown={handleComposerKeyDown}
                   disabled={!inputEnabled}
                   aria-label="Message Spark"
-                  placeholder={phase === "feedback" ? "This chat has ended" : "Ask about AWS, Azure or GCP GTM…"}
+                  placeholder={phase === "feedback" ? "This chat has ended" : "Type your question…"}
                   className="max-h-[120px] min-w-0 flex-1 resize-none bg-transparent py-2 text-[16px] leading-6 text-[#0F1923] outline-none placeholder:text-slate-400 disabled:cursor-not-allowed sm:text-[14px]"
                 />
                 <button
@@ -913,7 +915,10 @@ export default function ChatbotWidget({ pageUri }: ChatbotWidgetProps) {
 
         {!isOpen && (
           <button
-            onClick={() => setIsOpen(true)}
+            onClick={() => {
+              trackEvent("chatbot_open", { cta_text: "bubble" });
+              setIsOpen(true);
+            }}
             className="group/bubble relative mt-2 w-max max-w-[195px] select-none text-center transition-all duration-300 hover:scale-105 active:scale-95"
             aria-label="Open chat with Spark"
           >

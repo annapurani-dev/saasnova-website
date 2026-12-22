@@ -251,30 +251,6 @@ export const SHOW_EPISODES: ShowEpisode[] = [
     isShort: true,
   },
   {
-    id: "short-3",
-    episodeNumber: "S3",
-    title: "The 30-Second Rule for Co-Sell Submissions",
-    duration: "50 sec",
-    youtubeId: "U3l0rM8y134",
-    embedUrl: "https://www.youtube.com/embed/U3l0rM8y134",
-    description:
-      "Why long submission notes get ignored by AWS Cloud Partner managers and how to structure your submission for 100% rep engagement.",
-    tag: "Field Quick Take",
-    isShort: true,
-  },
-  {
-    id: "short-4",
-    episodeNumber: "S4",
-    title: "How AWS Partner Managers Evaluate ISVs",
-    duration: "55 sec",
-    youtubeId: "zSj1Z1W295U",
-    embedUrl: "https://www.youtube.com/embed/zSj1Z1W295U",
-    description:
-      "The exact criteria AWS partner managers look for before putting an ISV in front of their enterprise field teams.",
-    tag: "Partner Evaluation",
-    isShort: true,
-  },
-  {
     id: "ep-3",
     episodeNumber: "03",
     title: "Why ISVs Stay Invisible to AWS",
@@ -365,7 +341,7 @@ export const CASE_STUDIES: CaseStudyItem[] = [
     partnerTier: "AWS Managed Partner (Graduated in 6 Months)",
     beforeState: "Unmanaged AWS status · 0 ACE routing · Lost in the hyperscaler field",
     afterState: "Official AWS Managed Partner · 9X validated ROI · 2,000+ PSQLs · 300%+ quota",
-    logo: "/images/arcticwolf.png",
+    logo: "/media/logos/clients/arctic-wolf.svg",
     title: "From Unmanaged to Enterprise-Ready: How SaaSNova's AWS GTM Architecture Transformed Arctic Wolf's Traction.",
     situation:
       "Entered AWS with strong product-market fit but no GTM motion aligned to how AWS field teams identify and close deals. AWS sellers couldn't route deals or confidently position the solution.",
@@ -391,7 +367,7 @@ export const CASE_STUDIES: CaseStudyItem[] = [
     partnerTier: "AWS Rising Star to Managed Partner (<12 Months)",
     beforeState: "No AWS co-sell architecture · Unclear partner traction · Stalled enterprise deals",
     afterState: "Secured $300K MDF · 9X validated ROI · Fast-track enterprise cloud drawdown",
-    logo: "/images/dataminr-logo.png",
+    logo: "/media/logos/clients/dataminr.svg",
     title: "From Rising Star to AWS-Aligned: Building Dataminr's High-Credibility AWS Motion.",
     situation:
       "Lacked the AWS-specific architecture required to activate co-sell and Marketplace velocity. Investors asked for traction evidence. Needed investor-grade proof and a repeatable motion in 6 months.",
@@ -526,7 +502,7 @@ export const EVENTS: EventItem[] = [
     tag: "San Francisco · Recent",
     isUpcoming: false,
     image: "/images/rsac-ss.jpeg",
-    externalLink: "https://saasify.ai/accelerate-your-cloud-gtm-with-saasnova-saasify/",
+    externalLink: "https://www.einpresswire.com/article/908400568/saasify-and-saasnova-launch-the-first-aws-partner-starter-bundle-to-help-isvs-go-marketplace-co-sell-ready-in-weeks",
     ctaText: "See the SaaSNova × SaaSify Story →",
   },
   {

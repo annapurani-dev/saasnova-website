@@ -13,6 +13,8 @@ export interface ResourceChannelCopy {
   eyebrow: string;
 }
 
+export const JEN_GTM_SHOW_LOGO = "/media/logos/brand/jen-gtm-show.png";
+
 export const DEFAULT_CHANNEL_COPY: Record<ResourceChannelKey, ResourceChannelCopy> = {
   blog: {
     label: "Blog",

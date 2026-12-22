@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import {
   BookOpen,
   Tv,
@@ -10,7 +11,7 @@ import {
   Mail,
 } from "lucide-react";
 import { ResourceView } from "./resourcesData";
-import type { ResourceChannelCopy, ResourceChannelKey } from "./channelCopy";
+import { JEN_GTM_SHOW_LOGO, type ResourceChannelCopy, type ResourceChannelKey } from "./channelCopy";
 
 interface ResourceStudioSwitcherProps {
   activeView: ResourceView;
@@ -24,6 +25,7 @@ interface SwitcherItem {
   label: string;
   subtitle: string;
   icon: React.ElementType;
+  logo?: string;
 }
 
 const SWITCHER_ITEMS: SwitcherItem[] = [
@@ -38,6 +40,7 @@ const SWITCHER_ITEMS: SwitcherItem[] = [
     label: "The Jen GTM Show",
     subtitle: "Video & Podcasts",
     icon: Tv,
+    logo: JEN_GTM_SHOW_LOGO,
   },
   {
     id: "case-studies",
@@ -91,11 +94,21 @@ export default function ResourceStudioSwitcher({
                     : "text-slate-600 hover:text-slate-950 hover:bg-white/50 border border-transparent"
                 }`}
               >
-                <Icon
-                  className={`w-4 h-4 shrink-0 ${
-                    isActive ? "text-[#008BF8]" : "text-slate-400"
-                  }`}
-                />
+                {item.logo ? (
+                  <Image
+                    src={item.logo}
+                    alt=""
+                    width={647}
+                    height={656}
+                    className="w-6 h-6 shrink-0 object-contain"
+                  />
+                ) : (
+                  <Icon
+                    className={`w-4 h-4 shrink-0 ${
+                      isActive ? "text-[#008BF8]" : "text-slate-400"
+                    }`}
+                  />
+                )}
                 <div className="min-w-0">
                   <div className="text-xs font-bold truncate leading-tight">{item.label}</div>
                   <div className="text-[10px] text-slate-400 font-normal truncate mt-0.5">{item.subtitle}</div>
@@ -160,7 +173,17 @@ export default function ResourceStudioSwitcher({
                         : "bg-slate-100 text-slate-400 group-hover:bg-slate-200/70 group-hover:text-slate-600"
                     }`}
                   >
-                    <Icon className="w-4 h-4" />
+                    {item.logo ? (
+                      <Image
+                        src={item.logo}
+                        alt=""
+                        width={647}
+                        height={656}
+                        className="w-7 h-7 object-contain"
+                      />
+                    ) : (
+                      <Icon className="w-4 h-4" />
+                    )}
                   </div>
 
                   <div className="min-w-0">

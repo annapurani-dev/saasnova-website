@@ -20,7 +20,7 @@ export default function WebinarsStage({ webinars }: WebinarsStageProps) {
         <div className="relative w-full aspect-video rounded-3xl overflow-hidden bg-slate-950 border-2 border-slate-800 shadow-2xl">
           <iframe
             key={activeWebinar.id}
-            src={`https://www.youtube.com/embed/${activeWebinar.youtubeId}?rel=0`}
+            src={`https://www.youtube.com/embed/${activeWebinar.youtubeId}?rel=0&enablejsapi=1`}
             title={activeWebinar.title}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen

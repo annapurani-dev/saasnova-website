@@ -168,7 +168,7 @@ export default function CareerApplyDialog({
                     required
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
-                    placeholder="Jane"
+                    placeholder="Enter your first name"
                     className={inputClass}
                   />
                 </div>
@@ -179,7 +179,7 @@ export default function CareerApplyDialog({
                     required
                     value={lastName}
                     onChange={(e) => setLastName(e.target.value)}
-                    placeholder="Doe"
+                    placeholder="Enter your last name"
                     className={inputClass}
                   />
                 </div>
@@ -193,7 +193,7 @@ export default function CareerApplyDialog({
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="jane@company.com"
+                    placeholder="Enter your email address"
                     className={inputClass}
                   />
                 </div>
@@ -204,7 +204,7 @@ export default function CareerApplyDialog({
                     required
                     value={linkedin}
                     onChange={(e) => setLinkedin(e.target.value)}
-                    placeholder="https://linkedin.com/in/..."
+                    placeholder="Enter your LinkedIn profile URL"
                     className={inputClass}
                   />
                 </div>
@@ -217,7 +217,7 @@ export default function CareerApplyDialog({
                   required
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
-                  placeholder="e.g. Austin, TX (CST) or London, UK or Bangalore"
+                  placeholder="Enter your city and timezone"
                   className={inputClass}
                 />
               </div>
@@ -229,7 +229,7 @@ export default function CareerApplyDialog({
                   required
                   value={whyRole}
                   onChange={(e) => setWhyRole(e.target.value)}
-                  placeholder="Tell us about your hyperscaler experience (AWS ACE, Azure, GCP) or GTM execution background..."
+                  placeholder="Tell us about your hyperscaler or GTM execution experience"
                   className={`${inputClass} resize-none`}
                 />
               </div>
@@ -240,7 +240,7 @@ export default function CareerApplyDialog({
                   type="text"
                   value={background}
                   onChange={(e) => setBackground(e.target.value)}
-                  placeholder="e.g. Launched AWS Marketplace listing, managed $2M ACE co-sell pipeline, etc."
+                  placeholder="Enter relevant deals, quotas or program milestones"
                   className={inputClass}
                 />
               </div>

@@ -18,9 +18,9 @@ import {
 } from "@/components/mobile/shared/MobileUi";
 
 const APPLY_BUTTON =
-  "group inline-flex items-center justify-center gap-2 rounded-full px-6 h-[46px] text-sm font-extrabold text-white whitespace-nowrap bg-gradient-to-r from-[#FA0F9C] to-[#C8008A] shadow-[0_4px_18px_rgba(250,15,156,0.32)] active:scale-[0.98] transition-all flex-1";
+  "group inline-flex items-center justify-center gap-2 rounded-full px-6 h-[46px] text-sm font-extrabold text-white whitespace-nowrap bg-gradient-to-r from-[#FA0F9C] to-[#C8008A] shadow-[0_4px_18px_rgba(250,15,156,0.32)] active:scale-[0.98] transition-all w-full shrink-0";
 const LINKEDIN_BUTTON =
-  "group inline-flex items-center justify-center gap-2 rounded-full border-[1.5px] border-slate-200/90 bg-white px-5 h-[46px] text-sm font-bold text-slate-800 whitespace-nowrap shadow-2xs transition-all flex-1";
+  "group inline-flex items-center justify-center gap-2 rounded-full border-[1.5px] border-slate-200/90 bg-white px-5 h-[46px] text-sm font-bold text-slate-800 whitespace-nowrap shadow-2xs active:scale-[0.98] transition-all w-full shrink-0";
 
 export default function CareersMobile({
   roles,

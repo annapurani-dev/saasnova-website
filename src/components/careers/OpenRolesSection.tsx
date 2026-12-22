@@ -36,7 +36,7 @@ export function resolveOpenRolesCopy(pageContent?: WebsitePageContent | null) {
   const founderQuoteAvatar =
     bottomCtaSection?.imageUrl ||
     pageContent?.heroImageUrl ||
-    "/jen-dp.jpg";
+    "/media/headshots/jen-dawson-avatar-full.jpg";
   const rolesHeading =
     openRolesSection?.headline || "Operating Bench & Open Positions.";
   const rolesSubtitle =

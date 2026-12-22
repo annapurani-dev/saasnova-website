@@ -310,7 +310,7 @@ export default function AdminLoginView({ onLoginSuccess }: AdminLoginViewProps) 
                     required
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    placeholder="Enter email"
+                    placeholder="Enter your email address"
                     className="w-full pl-10 pr-3.5 py-3 text-sm rounded-2xl border border-slate-200/90 bg-slate-50/40 hover:bg-white focus:bg-white focus:border-[#008BF8] focus:ring-2 focus:ring-[#008BF8]/15 focus:outline-hidden transition-all text-slate-900 placeholder:text-slate-400"
                   />
                 </div>
@@ -339,7 +339,7 @@ export default function AdminLoginView({ onLoginSuccess }: AdminLoginViewProps) 
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter password"
+                    placeholder="Enter your password"
                     className="w-full pl-10 pr-11 py-3 text-sm rounded-2xl border border-slate-200/90 bg-slate-50/40 hover:bg-white focus:bg-white focus:border-[#008BF8] focus:ring-2 focus:ring-[#008BF8]/15 focus:outline-hidden transition-all text-slate-900 placeholder:text-slate-400"
                   />
                   <button
@@ -419,7 +419,7 @@ export default function AdminLoginView({ onLoginSuccess }: AdminLoginViewProps) 
                     required
                     value={forgotEmail}
                     onChange={(e) => setForgotEmail(e.target.value)}
-                    placeholder="Enter your registered email"
+                    placeholder="Enter your registered email address"
                     className="w-full pl-10 pr-3.5 py-3 text-sm rounded-2xl border border-slate-200/90 bg-slate-50/40 hover:bg-white focus:bg-white focus:border-[#008BF8] focus:ring-2 focus:ring-[#008BF8]/15 focus:outline-hidden transition-all text-slate-900 placeholder:text-slate-400"
                   />
                 </div>
@@ -497,7 +497,7 @@ export default function AdminLoginView({ onLoginSuccess }: AdminLoginViewProps) 
                     required
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="12+ characters, upper & lower case, a number"
+                    placeholder="Enter a new password"
                     className="w-full pl-10 pr-11 py-3 text-sm rounded-2xl border border-slate-200/90 bg-slate-50/40 hover:bg-white focus:bg-white focus:border-[#008BF8] focus:ring-2 focus:ring-[#008BF8]/15 focus:outline-hidden transition-all text-slate-900 placeholder:text-slate-400"
                   />
                   <button
@@ -513,6 +513,9 @@ export default function AdminLoginView({ onLoginSuccess }: AdminLoginViewProps) 
                     )}
                   </button>
                 </div>
+                <p className="text-[11px] text-slate-400">
+                  At least 12 characters, with upper and lower case letters and a number.
+                </p>
               </div>
 
               {/* Confirm New Password */}

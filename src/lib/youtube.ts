@@ -20,5 +20,5 @@ export function parseYouTubeId(raw?: string | null): string | null {
 
 export function briefingEmbedUrl(link?: string | null): string {
   const id = parseYouTubeId(link) ?? DEFAULT_BRIEFING_VIDEO_ID;
-  return `https://www.youtube.com/embed/${id}?autoplay=1&rel=0&modestbranding=1`;
+  return `https://www.youtube.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&enablejsapi=1`;
 }

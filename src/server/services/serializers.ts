@@ -410,7 +410,7 @@ export function serializeFullBlogArticle(post: any): FullBlogArticle {
     author: {
       name: post.authorName,
       role: post.authorRole || "Founder & Cloud GTM Architect",
-      avatar: post.authorAvatar || "/images/jen-dp.jpg",
+      avatar: post.authorAvatar || "/media/headshots/jen-dawson-avatar-full.jpg",
     },
     image: post.image,
     summary: post.summary,

@@ -155,9 +155,9 @@ const FALLBACK_HERO_CUTOUT_ASSET: MediaAssetItem = {
 };
 
 const DEFAULT_HERO_CLOUD_LOGOS: LogoSlotItem[] = [
-  { id: "cloud-aws", name: "AWS Marketplace", src: "/aws-logo.png" },
-  { id: "cloud-azure", name: "Microsoft Azure", src: "/azure-logo.png" },
-  { id: "cloud-gcp", name: "Google Cloud", src: "/gcp-logo.png" },
+  { id: "cloud-aws", name: "AWS Marketplace", src: "/media/logos/cloud/aws.svg" },
+  { id: "cloud-azure", name: "Microsoft Azure", src: "/media/logos/cloud/microsoft-azure.svg" },
+  { id: "cloud-gcp", name: "Google Cloud", src: "/media/logos/cloud/google-cloud.svg" },
 ];
 
 function toLogoSlotItems(assets: MediaAssetItem[]): LogoSlotItem[] {
@@ -225,8 +225,8 @@ function getLiveSpaceMedia(
         hasSingleImage: true,
         hasLogoCollection: false,
         slotTitle: "Founder Quote Avatar",
-        currentSrc: page.heroImageUrl || "/jen-dp.jpg",
-        defaultSrc: "/jen-dp.jpg",
+        currentSrc: page.heroImageUrl || "/media/headshots/jen-dawson-avatar-full.jpg",
+        defaultSrc: "/media/headshots/jen-dawson-avatar-full.jpg",
         label: "Click placeholder to choose from Media Vault",
         logosTitle: "",
         logos: [],
@@ -292,8 +292,8 @@ function getLiveSpaceMedia(
       hasSingleImage: true,
       hasLogoCollection: false,
       slotTitle: "Execution Author Portrait",
-      currentSrc: section.imageUrl || "/images/jen-dp.jpg",
-      defaultSrc: "/images/jen-dp.jpg",
+      currentSrc: section.imageUrl || "/media/headshots/jen-dawson-avatar-full.jpg",
+      defaultSrc: "/media/headshots/jen-dawson-avatar-full.jpg",
       label: "Click placeholder to pick an avatar from Media Vault",
       logosTitle: "",
       logos: [],
@@ -321,8 +321,8 @@ function getLiveSpaceMedia(
       hasSingleImage: true,
       hasLogoCollection: false,
       slotTitle: "Storefront Spotlight Logo / Graphic",
-      currentSrc: section.imageUrl || "/aws-marketplace-logo.png",
-      defaultSrc: "/aws-marketplace-logo.png",
+      currentSrc: section.imageUrl || "/media/logos/cloud/aws-marketplace.png",
+      defaultSrc: "/media/logos/cloud/aws-marketplace.png",
       label: "Click placeholder to pick from Media Vault",
       logosTitle: "",
       logos: [],
@@ -679,9 +679,9 @@ export default function AdminCmsStudioView({
           prev.cloudLogos && prev.cloudLogos.length > 0
             ? [...prev.cloudLogos]
             : [
-                { name: "AWS", src: "/aws-logo.png" },
-                { name: "Azure", src: "/azure-logo.png" },
-                { name: "GCP", src: "/gcp-logo.png" },
+                { name: "AWS", src: "/media/logos/cloud/aws.svg" },
+                { name: "Azure", src: "/media/logos/cloud/microsoft-azure.svg" },
+                { name: "GCP", src: "/media/logos/cloud/google-cloud.svg" },
               ];
         base[pickerTarget.index] = {
           name: asset.name,
@@ -1319,7 +1319,7 @@ export default function AdminCmsStudioView({
                     type="text"
                     value={activePage.heroEyebrow || ""}
                     onChange={(e) => onUpdateActivePage("heroEyebrow", e.target.value)}
-                    placeholder="e.g. OPERATOR-LED CLOUD GTM"
+                    placeholder="Enter eyebrow text"
                     className={`w-full px-3.5 py-2 text-xs sm:text-sm rounded-lg border focus:bg-white focus:border-[#008BF8] focus:ring-2 focus:ring-[#008BF8]/15 focus:outline-hidden transition text-[#0F1923] ${fieldHighlightClass(
                       isCoreFieldDirty("heroEyebrow")
                     )}`}
@@ -1365,7 +1365,7 @@ export default function AdminCmsStudioView({
                     type="text"
                     value={activePage.heroCtaText || ""}
                     onChange={(e) => onUpdateActivePage("heroCtaText", e.target.value)}
-                    placeholder="e.g. Book a 30-min Strategy Session"
+                    placeholder="Enter primary button label"
                     className={`w-full px-3.5 py-2 text-xs rounded-lg border focus:bg-white focus:border-[#008BF8] focus:ring-2 focus:ring-[#008BF8]/15 focus:outline-hidden transition text-[#0F1923] ${fieldHighlightClass(
                       isCoreFieldDirty("heroCtaText")
                     )}`}
@@ -1380,7 +1380,7 @@ export default function AdminCmsStudioView({
                     type="text"
                     value={activePage.heroCtaLink || ""}
                     onChange={(e) => onUpdateActivePage("heroCtaLink", e.target.value)}
-                    placeholder="e.g. /contact or https://calendly.com/..."
+                    placeholder="Enter a page route or full URL"
                     className={`w-full px-3.5 py-2 text-xs font-mono rounded-lg border focus:bg-white focus:border-[#008BF8] focus:ring-2 focus:ring-[#008BF8]/15 focus:outline-hidden transition text-[#0F1923] ${fieldHighlightClass(
                       isCoreFieldDirty("heroCtaLink")
                     )}`}
@@ -1397,7 +1397,7 @@ export default function AdminCmsStudioView({
                     onChange={(e) =>
                       onUpdateActivePage("heroSecondaryCtaText", e.target.value)
                     }
-                    placeholder="e.g. Watch Executive Briefing"
+                    placeholder="Enter secondary button label"
                     className={`w-full px-3.5 py-2 text-xs rounded-lg border focus:bg-white focus:border-[#008BF8] focus:ring-2 focus:ring-[#008BF8]/15 focus:outline-hidden transition text-[#0F1923] ${fieldHighlightClass(
                       isCoreFieldDirty("heroSecondaryCtaText")
                     )}`}
@@ -1645,7 +1645,7 @@ export default function AdminCmsStudioView({
                     type="text"
                     value={activePage.metaTitle || ""}
                     onChange={(e) => onUpdateActivePage("metaTitle", e.target.value)}
-                    placeholder="e.g. SaaSNova | Operator-Led Cloud GTM"
+                    placeholder="Enter SEO meta title"
                     className={`w-full px-3.5 py-2 text-xs text-slate-700 rounded-lg border focus:bg-white focus:border-[#008BF8] focus:ring-2 focus:ring-[#008BF8]/15 focus:outline-hidden transition ${fieldHighlightClass(
                       isCoreFieldDirty("metaTitle")
                     )}`}
@@ -2209,7 +2209,7 @@ export default function AdminCmsStudioView({
                                 onChange={(e) =>
                                   onUpdateSection(originalIndex, "eyebrow", e.target.value)
                                 }
-                                placeholder="e.g. CORE PRINCIPLES"
+                                placeholder="Enter section eyebrow"
                                 className={`w-full px-3.5 py-2 text-xs sm:text-sm rounded-lg border focus:bg-white focus:border-[#008BF8] focus:ring-2 focus:ring-[#008BF8]/15 focus:outline-hidden transition text-[#0F1923] ${fieldHighlightClass(
                                   isSectionFieldDirty(section.id, originalIndex, "eyebrow")
                                 )}`}
@@ -2277,7 +2277,7 @@ export default function AdminCmsStudioView({
                                 onChange={(e) =>
                                   onUpdateSection(originalIndex, "ctaText", e.target.value)
                                 }
-                                placeholder="e.g. Learn More"
+                                placeholder="Enter button label"
                                 className={`w-full px-3.5 py-2 text-xs rounded-lg border focus:bg-white focus:border-[#008BF8] focus:ring-2 focus:ring-[#008BF8]/15 focus:outline-hidden transition text-[#0F1923] ${fieldHighlightClass(
                                   isSectionFieldDirty(section.id, originalIndex, "ctaText")
                                 )}`}
@@ -2294,7 +2294,7 @@ export default function AdminCmsStudioView({
                                 onChange={(e) =>
                                   onUpdateSection(originalIndex, "ctaLink", e.target.value)
                                 }
-                                placeholder="e.g. /contact"
+                                placeholder="Enter a page route or full URL"
                                 className={`w-full px-3.5 py-2 text-xs font-mono rounded-lg border focus:bg-white focus:border-[#008BF8] focus:ring-2 focus:ring-[#008BF8]/15 focus:outline-hidden transition text-[#0F1923] ${fieldHighlightClass(
                                   isSectionFieldDirty(section.id, originalIndex, "ctaLink")
                                 )}`}
@@ -2655,7 +2655,7 @@ export default function AdminCmsStudioView({
                                           e.target.value
                                         )
                                       }
-                                      placeholder="Key Metric (e.g. $4.2M)"
+                                      placeholder="Enter key metric"
                                       className="w-full text-[11px] font-mono font-semibold text-emerald-600 bg-white px-2.5 py-1.5 rounded-md border border-slate-200 focus:border-[#008BF8] focus:outline-hidden"
                                     />
 

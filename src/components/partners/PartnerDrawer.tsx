@@ -696,7 +696,7 @@ export default function PartnerDrawer({
                           required
                           value={firstName}
                           onChange={(e) => setFirstName(e.target.value)}
-                          placeholder="First name"
+                          placeholder="Enter your first name"
                           className="w-full px-3 py-2 rounded-xl text-xs sm:text-[13px] text-slate-800 bg-white border border-slate-200/90 focus:outline-none focus:border-[#008BF8]"
                         />
                       </div>
@@ -709,7 +709,7 @@ export default function PartnerDrawer({
                           required
                           value={lastName}
                           onChange={(e) => setLastName(e.target.value)}
-                          placeholder="Last name"
+                          placeholder="Enter your last name"
                           className="w-full px-3 py-2 rounded-xl text-xs sm:text-[13px] text-slate-800 bg-white border border-slate-200/90 focus:outline-none focus:border-[#008BF8]"
                         />
                       </div>
@@ -724,7 +724,7 @@ export default function PartnerDrawer({
                         required
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder={partner.formConfig.emailPlaceholder || "alias@company.com"}
+                        placeholder="Enter your corporate work email"
                         className="w-full px-3 py-2 rounded-xl text-xs sm:text-[13px] text-slate-800 bg-white border border-slate-200/90 focus:outline-none focus:border-[#008BF8]"
                       />
                     </div>
@@ -739,7 +739,7 @@ export default function PartnerDrawer({
                           required
                           value={jobTitle}
                           onChange={(e) => setJobTitle(e.target.value)}
-                          placeholder="e.g. Senior PDM"
+                          placeholder="Enter your job title"
                           className="w-full px-3 py-2 rounded-xl text-xs sm:text-[13px] text-slate-800 bg-white border border-slate-200/90 focus:outline-none focus:border-[#008BF8]"
                         />
                       </div>
@@ -752,7 +752,7 @@ export default function PartnerDrawer({
                           required
                           value={division}
                           onChange={(e) => setDivision(e.target.value)}
-                          placeholder="e.g. Enterprise Commercial"
+                          placeholder="Enter your division or org"
                           className="w-full px-3 py-2 rounded-xl text-xs sm:text-[13px] text-slate-800 bg-white border border-slate-200/90 focus:outline-none focus:border-[#008BF8]"
                         />
                       </div>
@@ -767,7 +767,7 @@ export default function PartnerDrawer({
                         required
                         value={officeLocation}
                         onChange={(e) => setOfficeLocation(e.target.value)}
-                        placeholder="e.g. Seattle, WA / New York, NY"
+                        placeholder="Enter your primary office location"
                         className="w-full px-3 py-2 rounded-xl text-xs sm:text-[13px] text-slate-800 bg-white border border-slate-200/90 focus:outline-none focus:border-[#008BF8]"
                       />
                     </div>

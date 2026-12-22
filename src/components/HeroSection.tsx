@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 
 import type { WebsitePageContent } from "@/types/admin";
 import { briefingEmbedUrl } from "@/lib/youtube";
+import { trackEvent } from "@/lib/trackEvent";
 
 const CALENDLY =
   "https://calendly.com/jen-saasnova/founder-strategy-session-scale-your-gtm-via-aws";
@@ -15,7 +16,7 @@ const CLOUD_BOXES = [
   {
     id: "aws",
     label: "AWS Marketplace",
-    logo: "/aws-logo.png",
+    logo: "/media/logos/cloud/aws.svg",
     width: 28,
     height: 18,
     className: "h-4.5 sm:h-5 w-auto object-contain",
@@ -23,7 +24,7 @@ const CLOUD_BOXES = [
   {
     id: "azure",
     label: "Microsoft Azure",
-    logo: "/azure-logo.png",
+    logo: "/media/logos/cloud/microsoft-azure.svg",
     width: 22,
     height: 22,
     className: "h-5 sm:h-5.5 w-auto object-contain",
@@ -31,7 +32,7 @@ const CLOUD_BOXES = [
   {
     id: "gcp",
     label: "Google Cloud",
-    logo: "/gcp-logo.png",
+    logo: "/media/logos/cloud/google-cloud.svg",
     width: 24,
     height: 22,
     className: "h-5 sm:h-5.5 w-auto object-contain",
@@ -58,7 +59,7 @@ export default function HeroSection({ pageContent, cloudLogos }: HeroSectionProp
       ? cloudLogos.map((item, idx) => ({
           id: item.id || `cloud-${idx}`,
           label: item.label || item.name || "Cloud Partner",
-          logo: item.logo || item.src || "/aws-logo.png",
+          logo: item.logo || item.src || "/media/logos/cloud/aws.svg",
         }))
       : CLOUD_BOXES;
   const [isPlaying, setIsPlaying] = useState(false);
@@ -68,6 +69,7 @@ export default function HeroSection({ pageContent, cloudLogos }: HeroSectionProp
 
   const openVideo = () => {
     if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    trackEvent("video_play", { video_title: "Executive briefing" });
     setIsPlaying(true);
     setIsRendered(true);
     requestAnimationFrame(() => {
@@ -209,7 +211,7 @@ export default function HeroSection({ pageContent, cloudLogos }: HeroSectionProp
           </div>
 
           {/* Right Column: Prominent Cutout & Scaled Spotlight Stage */}
-          <div className="relative w-full lg:w-[44%] xl:w-[42%] flex items-end justify-center lg:justify-end lg:self-end pointer-events-none">
+          <div className="relative w-full lg:w-[44%] xl:w-[42%] flex items-end justify-center lg:justify-end lg:self-center pointer-events-none">
 
             {/* ══════════════════════════════════════════════════════════
               ── THEATRICAL STAGE SPOTLIGHT ILLUMINATING JEN'S PORTRAIT ──

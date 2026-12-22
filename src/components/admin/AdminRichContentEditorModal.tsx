@@ -42,9 +42,9 @@ interface AdminRichContentEditorModalProps {
 }
 
 const VAULT_ASSET_PRESETS = [
-  { label: "AWS Partner Network Logo", url: "/aws-logo.png" },
-  { label: "Microsoft Azure Logo", url: "/azure-logo.png" },
-  { label: "Google Cloud Logo", url: "/gcp-logo.png" },
+  { label: "AWS Partner Network Logo", url: "/media/logos/cloud/aws.svg" },
+  { label: "Microsoft Azure Logo", url: "/media/logos/cloud/microsoft-azure.svg" },
+  { label: "Google Cloud Logo", url: "/media/logos/cloud/google-cloud.svg" },
   { label: "Jen Dawson Headshot", url: "/jen-dp-cutout.png" },
   { label: "SaaSNova Color Logo", url: "/logo-color.png" },
 ];
@@ -549,7 +549,7 @@ export default function AdminRichContentEditorModal({
                       type="text"
                       value={blogData.title}
                       onChange={(e) => setBlogData({ ...blogData, title: e.target.value })}
-                      placeholder="e.g. How to Measure Attribution and Keep AWS Partner Funding"
+                      placeholder="Enter article headline"
                       className="w-full px-3.5 py-2 text-base sm:text-lg font-bold text-slate-900 rounded-xl border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden"
                     />
                   </div>
@@ -625,7 +625,7 @@ export default function AdminRichContentEditorModal({
                         type="text"
                         value={blogData.category}
                         onChange={(e) => setBlogData({ ...blogData, category: e.target.value })}
-                        placeholder="e.g. AWS APN Compliance"
+                        placeholder="Enter category"
                         className="w-full px-3 py-1.5 text-xs text-slate-800 rounded-lg border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden"
                       />
                     </div>
@@ -637,7 +637,7 @@ export default function AdminRichContentEditorModal({
                         type="text"
                         value={blogData.slug}
                         onChange={(e) => setBlogData({ ...blogData, slug: e.target.value })}
-                        placeholder="e.g. aws-prm-deadline"
+                        placeholder="Enter URL slug"
                         className="w-full px-3 py-1.5 text-xs font-mono text-slate-800 rounded-lg border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden"
                       />
                     </div>
@@ -649,7 +649,7 @@ export default function AdminRichContentEditorModal({
                         type="text"
                         value={blogData.author}
                         onChange={(e) => setBlogData({ ...blogData, author: e.target.value })}
-                        placeholder="e.g. Jen Dawson"
+                        placeholder="Enter author name"
                         className="w-full px-3 py-1.5 text-xs text-slate-800 rounded-lg border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden"
                       />
                     </div>
@@ -662,7 +662,7 @@ export default function AdminRichContentEditorModal({
                           type="text"
                           value={blogData.date}
                           onChange={(e) => setBlogData({ ...blogData, date: e.target.value })}
-                          placeholder="e.g. May 2026"
+                          placeholder="Enter publish date"
                           className="w-full px-3 py-1.5 text-xs text-slate-800 rounded-lg border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden"
                         />
                       </div>
@@ -674,7 +674,7 @@ export default function AdminRichContentEditorModal({
                           type="text"
                           value={blogData.readTime}
                           onChange={(e) => setBlogData({ ...blogData, readTime: e.target.value })}
-                          placeholder="e.g. 5 min read"
+                          placeholder="Enter read time"
                           className="w-full px-3 py-1.5 text-xs text-slate-800 rounded-lg border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden"
                         />
                       </div>
@@ -747,7 +747,7 @@ export default function AdminRichContentEditorModal({
                       onChange={(e) =>
                         setBlogData({ ...blogData, takeawaysText: e.target.value })
                       }
-                      placeholder={"Takeaway 1...\nTakeaway 2..."}
+                      placeholder="Enter one takeaway per line"
                       className="w-full px-3 py-2 text-xs text-slate-800 rounded-xl border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden leading-relaxed"
                     />
                   </div>
@@ -782,7 +782,7 @@ export default function AdminRichContentEditorModal({
                         onChange={(e) =>
                           setCaseStudyData({ ...caseStudyData, client: e.target.value })
                         }
-                        placeholder="e.g. Enterprise Security ISV"
+                        placeholder="Enter client name"
                         className="w-full px-3 py-2 text-sm font-bold text-slate-900 rounded-xl border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden"
                       />
                     </div>
@@ -796,7 +796,7 @@ export default function AdminRichContentEditorModal({
                         onChange={(e) =>
                           setCaseStudyData({ ...caseStudyData, badge: e.target.value })
                         }
-                        placeholder="e.g. SaaSNova NovaX · AWS"
+                        placeholder="Enter badge text"
                         className="w-full px-3 py-2 text-xs sm:text-sm text-slate-800 rounded-xl border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden"
                       />
                     </div>
@@ -873,7 +873,7 @@ export default function AdminRichContentEditorModal({
                       onChange={(e) =>
                         setCaseStudyData({ ...caseStudyData, title: e.target.value })
                       }
-                      placeholder="e.g. From Unmanaged to Enterprise-Ready: Scaling AWS Co-Sell Velocity"
+                      placeholder="Enter case study headline"
                       className="w-full px-3.5 py-2 text-sm sm:text-base font-bold text-slate-900 rounded-xl border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden"
                     />
                   </div>
@@ -889,7 +889,7 @@ export default function AdminRichContentEditorModal({
                         onChange={(e) =>
                           setCaseStudyData({ ...caseStudyData, subtitle: e.target.value })
                         }
-                        placeholder="e.g. Strong enterprise momentum."
+                        placeholder="Enter subtitle"
                         className="w-full px-3 py-1.5 text-xs text-slate-800 rounded-lg border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden"
                       />
                     </div>
@@ -903,7 +903,7 @@ export default function AdminRichContentEditorModal({
                         onChange={(e) =>
                           setCaseStudyData({ ...caseStudyData, refCode: e.target.value })
                         }
-                        placeholder="e.g. DOC-REF #CS-03"
+                        placeholder="Enter reference code"
                         className="w-full px-3 py-1.5 text-xs font-mono text-slate-800 rounded-lg border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden"
                       />
                     </div>
@@ -917,7 +917,7 @@ export default function AdminRichContentEditorModal({
                         onChange={(e) =>
                           setCaseStudyData({ ...caseStudyData, partnerTier: e.target.value })
                         }
-                        placeholder="e.g. AWS Managed Partner (6 Mo)"
+                        placeholder="Enter partner tier milestone"
                         className="w-full px-3 py-1.5 text-xs text-slate-800 rounded-lg border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden"
                       />
                     </div>
@@ -936,7 +936,7 @@ export default function AdminRichContentEditorModal({
                           onChange={(e) =>
                             setCaseStudyData({ ...caseStudyData, metric1Num: e.target.value })
                           }
-                          placeholder="Stat 1 (e.g. 2K+)"
+                          placeholder="Enter stat 1"
                           className="w-full text-xs font-bold font-mono text-slate-900 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200"
                         />
                         <input
@@ -945,7 +945,7 @@ export default function AdminRichContentEditorModal({
                           onChange={(e) =>
                             setCaseStudyData({ ...caseStudyData, metric1Label: e.target.value })
                           }
-                          placeholder="Label (e.g. PSQLs)"
+                          placeholder="Enter label"
                           className="w-full text-[11px] text-slate-700 bg-white px-2.5 py-1 rounded-lg border border-slate-200"
                         />
                       </div>
@@ -957,7 +957,7 @@ export default function AdminRichContentEditorModal({
                           onChange={(e) =>
                             setCaseStudyData({ ...caseStudyData, metric2Num: e.target.value })
                           }
-                          placeholder="Stat 2 (e.g. 9X)"
+                          placeholder="Enter stat 2"
                           className="w-full text-xs font-bold font-mono text-slate-900 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200"
                         />
                         <input
@@ -966,7 +966,7 @@ export default function AdminRichContentEditorModal({
                           onChange={(e) =>
                             setCaseStudyData({ ...caseStudyData, metric2Label: e.target.value })
                           }
-                          placeholder="Label (e.g. Validated ROI)"
+                          placeholder="Enter label"
                           className="w-full text-[11px] text-slate-700 bg-white px-2.5 py-1 rounded-lg border border-slate-200"
                         />
                       </div>
@@ -978,7 +978,7 @@ export default function AdminRichContentEditorModal({
                           onChange={(e) =>
                             setCaseStudyData({ ...caseStudyData, metric3Num: e.target.value })
                           }
-                          placeholder="Stat 3 (e.g. 300%+)"
+                          placeholder="Enter stat 3"
                           className="w-full text-xs font-bold font-mono text-slate-900 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200"
                         />
                         <input
@@ -987,7 +987,7 @@ export default function AdminRichContentEditorModal({
                           onChange={(e) =>
                             setCaseStudyData({ ...caseStudyData, metric3Label: e.target.value })
                           }
-                          placeholder="Label (e.g. Quota)"
+                          placeholder="Enter label"
                           className="w-full text-[11px] text-slate-700 bg-white px-2.5 py-1 rounded-lg border border-slate-200"
                         />
                       </div>
@@ -999,7 +999,7 @@ export default function AdminRichContentEditorModal({
                           onChange={(e) =>
                             setCaseStudyData({ ...caseStudyData, metric4Num: e.target.value })
                           }
-                          placeholder="Stat 4 (e.g. Managed)"
+                          placeholder="Enter stat 4"
                           className="w-full text-xs font-bold font-mono text-slate-900 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200"
                         />
                         <input
@@ -1008,7 +1008,7 @@ export default function AdminRichContentEditorModal({
                           onChange={(e) =>
                             setCaseStudyData({ ...caseStudyData, metric4Label: e.target.value })
                           }
-                          placeholder="Label (e.g. Status)"
+                          placeholder="Enter label"
                           className="w-full text-[11px] text-slate-700 bg-white px-2.5 py-1 rounded-lg border border-slate-200"
                         />
                       </div>
@@ -1033,7 +1033,7 @@ export default function AdminRichContentEditorModal({
                             onChange={(e) =>
                               setCaseStudyData({ ...caseStudyData, beforeState: e.target.value })
                             }
-                            placeholder="e.g. Unmanaged status · 0 ACE routing"
+                            placeholder="Enter starting state"
                             className="w-full px-3 py-1.5 text-xs text-slate-800 rounded-lg border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden"
                           />
                         </div>
@@ -1047,7 +1047,7 @@ export default function AdminRichContentEditorModal({
                             onChange={(e) =>
                               setCaseStudyData({ ...caseStudyData, afterState: e.target.value })
                             }
-                            placeholder="e.g. Official AWS Managed Partner · 9X ROI"
+                            placeholder="Enter outcome state"
                             className="w-full px-3 py-1.5 text-xs text-slate-800 rounded-lg border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden"
                           />
                         </div>
@@ -1108,7 +1108,7 @@ export default function AdminRichContentEditorModal({
                           onChange={(e) =>
                             setCaseStudyData({ ...caseStudyData, benefits: e.target.value })
                           }
-                          placeholder={"Graduated to AWS Managed Partner in 6 months\nUnlocked 2,000+ PSQLs"}
+                          placeholder="Enter one result per line"
                           className="w-full px-3 py-2 text-xs text-slate-800 rounded-xl border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden leading-relaxed"
                         />
                       </div>
@@ -1134,7 +1134,7 @@ export default function AdminRichContentEditorModal({
                             onChange={(e) =>
                               setCaseStudyData({ ...caseStudyData, quoteAuthor: e.target.value })
                             }
-                            placeholder="Speaker Name (e.g. Megan Flanagan)"
+                            placeholder="Enter speaker name"
                             className="w-full px-3 py-1.5 text-xs text-slate-800 rounded-lg border border-slate-200 bg-white"
                           />
                           <input
@@ -1143,7 +1143,7 @@ export default function AdminRichContentEditorModal({
                             onChange={(e) =>
                               setCaseStudyData({ ...caseStudyData, quoteRole: e.target.value })
                             }
-                            placeholder="Role & Company (e.g. VP Alliances, Arctic Wolf)"
+                            placeholder="Enter role and company"
                             className="w-full px-3 py-1.5 text-xs text-slate-800 rounded-lg border border-slate-200 bg-white"
                           />
                         </div>

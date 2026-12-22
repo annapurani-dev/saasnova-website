@@ -61,10 +61,14 @@ export default async function Home() {
       ? trustMeta.heroCloudLogos
       : undefined;
 
+  const marqueeLogos = clientLogos.filter((l) => l.tags.includes("Marquee"));
   const resolvedClientLogos =
     Array.isArray(trustMeta?.logos) && trustMeta.logos.length > 0
       ? trustMeta.logos.map((l) => ({ name: l.name || "Client Logo", src: l.src }))
-      : clientLogos.map((l) => ({ name: l.alt || l.name, src: l.src }));
+      : (marqueeLogos.length > 0 ? marqueeLogos : clientLogos).map((l) => ({
+          name: l.alt || l.name,
+          src: l.src,
+        }));
 
   const baseExecutionEngineData = globals.home_execution_engine as
     | HomeExecutionEngineData

@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   Play,
   Tv,
@@ -13,7 +14,7 @@ import {
   Video,
 } from "lucide-react";
 import type { ShowEpisode } from "./resourcesData";
-import { DEFAULT_CHANNEL_COPY, type ResourceChannelCopy } from "./channelCopy";
+import { DEFAULT_CHANNEL_COPY, JEN_GTM_SHOW_LOGO, type ResourceChannelCopy } from "./channelCopy";
 
 function YouTubeIcon({ className = "w-4 h-4" }: { className?: string }) {
   return (
@@ -121,10 +122,17 @@ function TvShowStageContent({ initialFilter, episodes, copy }: TvShowStageProps)
       {/* 1. CLEAN STREAMLINED UTILITY BAR */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200/80">
         <div className="flex items-center gap-2.5">
+          <Image
+            src={JEN_GTM_SHOW_LOGO}
+            alt="The Jen GTM Show logo"
+            width={647}
+            height={656}
+            className="h-12 sm:h-14 w-auto shrink-0 drop-shadow-[0_2px_6px_rgba(200,0,40,0.18)]"
+          />
           <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
             {copy?.headline ?? DEFAULT_CHANNEL_COPY["show"].headline}
           </h2>
-          <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-pink-50 text-[#FA0F9C] border border-pink-200/80 flex items-center gap-1.5">
+          <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-pink-50 text-[#FA0F9C] border border-pink-200/80 hidden sm:flex items-center gap-1.5 whitespace-nowrap">
             <span className="w-1.5 h-1.5 rounded-full bg-[#FA0F9C] animate-pulse" />
             <span>{copy?.eyebrow ?? DEFAULT_CHANNEL_COPY["show"].eyebrow}</span>
           </span>
@@ -188,7 +196,7 @@ function TvShowStageContent({ initialFilter, episodes, copy }: TvShowStageProps)
           {/* TV Display Screen (16:9 Video Canvas - Zero Jitter: no dynamic key unmounting) */}
           <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-black shadow-inner border border-slate-800/60">
             <iframe
-              src={`https://www.youtube.com/embed/${activeEpisode.youtubeId}?autoplay=0&rel=0`}
+              src={`https://www.youtube.com/embed/${activeEpisode.youtubeId}?autoplay=0&rel=0&enablejsapi=1`}
               title={activeEpisode.title}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen

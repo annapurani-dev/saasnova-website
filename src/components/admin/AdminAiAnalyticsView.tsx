@@ -134,7 +134,7 @@ function UsageChart({
             <span className="font-semibold text-[#0F1923]">
               {hoveredPoint.fullDate}: {hoveredPoint.sessions} chat
               {hoveredPoint.sessions === 1 ? "" : "s"} · {hoveredPoint.messages}{" "}
-              msgs · {hoveredPoint.conversions} converted
+              msgs · {hoveredPoint.conversions} high intent
             </span>
           ) : (
             <span>Hover any day on the chart for exact daily counts</span>
@@ -405,14 +405,14 @@ export default function AdminAiAnalyticsView({
 
         <div className="p-4 rounded-xl bg-white border border-slate-200/85 space-y-1">
           <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
-            Conversion Rate
+            High-Intent Rate
           </span>
           <div className="text-2xl font-bold text-[#0F1923]">
             {analytics.combinedConversionRate}%
           </div>
           <p className="text-[11px] text-slate-500">
-            {analytics.leadCaptureCount} lead{analytics.leadCaptureCount === 1 ? "" : "s"} ·{" "}
-            {analytics.calendlyCount} Calendly · {analytics.supportTicketCount} ticket
+            {analytics.leadCaptureCount} contact{analytics.leadCaptureCount === 1 ? "" : "s"} ·{" "}
+            {analytics.calendlyCount} booking link{analytics.calendlyCount === 1 ? "" : "s"} shown · {analytics.supportTicketCount} ticket
             {analytics.supportTicketCount === 1 ? "" : "s"}
           </p>
         </div>
@@ -452,7 +452,7 @@ export default function AdminAiAnalyticsView({
                 Chatbot Usage Over Time
               </h2>
               <p className="text-[11px] text-slate-500">
-                Daily conversation volume, message count, and lead/booking conversions.
+                Daily conversation volume, message count, and high-intent chats (booked a call, wants a call, asked about pricing).
               </p>
             </div>
           </div>
@@ -478,7 +478,7 @@ export default function AdminAiAnalyticsView({
                   : "text-slate-500 hover:text-[#0F1923]"
               }`}
             >
-              Conversions
+              High intent
             </button>
           </div>
         </div>

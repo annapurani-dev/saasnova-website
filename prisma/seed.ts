@@ -3,11 +3,6 @@ import { prisma } from "../src/lib/prisma";
 import {
   INITIAL_PAGES_CONTENT,
   INITIAL_MEDIA_ASSETS,
-  INITIAL_CALENDLY_BOOKINGS,
-  INITIAL_LEADS,
-  INITIAL_TICKETS,
-  INITIAL_SUBSCRIBERS,
-  INITIAL_PARTNERS,
   INITIAL_AUDIT_LOGS,
   DEFAULT_ANNOUNCEMENT_STRIP,
   DEFAULT_GLOBAL_HEADER,
@@ -32,20 +27,6 @@ import {
   PARTNERS_LIST,
   PARTNER_CATEGORIES,
 } from "../src/components/partners/partnersData";
-
-const CLIENT_LOGO_ASSETS = [
-  { id: "media-client-newrelic", name: "New Relic", src: "/newrelic.svg" },
-  { id: "media-client-druva", name: "Druva", src: "/Druva_Logo_tagline_Color.svg" },
-  { id: "media-client-freshworks", name: "Freshworks", src: "/freshworks-logo-png.png" },
-  { id: "media-client-postman", name: "Postman", src: "/postman.svg" },
-  { id: "media-client-hashicorp", name: "HashiCorp", src: "/hashicorp-ar21.svg" },
-  { id: "media-client-arcticwolf", name: "Arctic Wolf", src: "/arcticwolf.png" },
-  { id: "media-client-clickhouse", name: "ClickHouse", src: "/clickhouse-1.svg" },
-  { id: "media-client-zoominfo", name: "ZoomInfo", src: "/zoominfo.svg" },
-  { id: "media-client-safe", name: "Safe", src: "/safe.svg" },
-  { id: "media-client-denodo", name: "Denodo", src: "/denodo.svg" },
-  { id: "media-client-jamf", name: "Jamf", src: "/jamf.png" },
-];
 
 function slugify(value: string): string {
   return value
@@ -98,7 +79,7 @@ async function seedGlobalConfigs() {
           "Getting listed is only the starting line. Tools give you forms and consultancies hand off slides, but listings sit dormant without execution. SaaSNova embeds as dedicated operators in your team to run partner portals, co-sell with cloud sales reps, and close enterprise private offers.",
         authorName: "Jen Dawson",
         authorRole: "Founder & CEO, SaaSNova",
-        authorAvatar: "/images/jen-dp.jpg",
+        authorAvatar: "/media/headshots/jen-dawson-avatar-full.jpg",
         stage1: {
           eyebrow: "STAGE 01",
           title: "Your Software",
@@ -174,7 +155,7 @@ async function seedGlobalConfigs() {
               "Accelerated Private Offers, CPPO workflows, and direct AWS field sales alignment.",
           },
         ],
-        quoteLogo: "/aws-logo.png",
+        quoteLogo: "/media/logos/cloud/aws.svg",
         quoteText:
           "We're excited to have SaaSNova as a launch partner for AWS Marketplace Storefront. Their hands-on experience supporting ISVs and channel partners, combined with their ability to operationalize cloud GTM motions, makes them a strong partner for helping organizations adopt Storefront quickly and effectively.",
         quoteAuthor: "Hussein Khazaal",
@@ -482,7 +463,7 @@ async function seedGlobalConfigs() {
           id: "arcticwolf",
           company: "Arctic Wolf Networks",
           shortName: "Arctic Wolf",
-          logoSrc: "/arcticwolf.png",
+          logoSrc: "/media/logos/clients/arctic-wolf.svg",
           testimonials: [
             {
               id: "megan-flanagan",
@@ -506,7 +487,7 @@ async function seedGlobalConfigs() {
           id: "aws",
           company: "Amazon Web Services (AWS)",
           shortName: "AWS",
-          logoSrc: "/aws-logo.png",
+          logoSrc: "/media/logos/cloud/aws.svg",
           testimonials: [
             {
               name: "Gunjan Ramketa",
@@ -535,7 +516,7 @@ async function seedGlobalConfigs() {
           id: "safe",
           company: "SAFE Security",
           shortName: "SAFE Security",
-          logoSrc: "/safe.svg",
+          logoSrc: "/media/logos/clients/safe-security.svg",
           testimonials: [
             {
               name: "Nicola Sanna",
@@ -571,7 +552,7 @@ async function seedGlobalConfigs() {
           id: "saasify",
           company: "SaaSify",
           shortName: "SaaSify",
-          logoSrc: "/images/saasify-logo.png",
+          logoSrc: "/media/logos/alliances/saasify.png",
           testimonials: [
             {
               name: "Manesh Raveendran",
@@ -593,7 +574,7 @@ async function seedGlobalConfigs() {
           id: "freshworks",
           company: "Freshworks",
           shortName: "Freshworks",
-          logoSrc: "/freshworks-logo-png.png",
+          logoSrc: "/media/logos/clients/freshworks.svg",
           testimonials: [
             {
               name: "Abhishek GP",
@@ -608,7 +589,7 @@ async function seedGlobalConfigs() {
           id: "penta",
           company: "Penta Security",
           shortName: "Penta Security",
-          logoSrc: "/pentasecurity.svg",
+          logoSrc: "/media/logos/clients/penta-security.png",
           testimonials: [
             {
               name: "Jay Park",
@@ -623,7 +604,7 @@ async function seedGlobalConfigs() {
           id: "simplesense",
           company: "Simplesense",
           shortName: "Simplesense",
-          logoSrc: "/simplesense.svg",
+          logoSrc: "/media/logos/clients/simplesense.png",
           testimonials: [
             {
               name: "Eric Kanagy",
@@ -638,7 +619,7 @@ async function seedGlobalConfigs() {
           id: "guarddog",
           company: "GuardDog.ai",
           shortName: "GuardDog.ai",
-          logoSrc: "/guarddog.svg",
+          logoSrc: "/media/logos/clients/guarddog.svg",
           testimonials: [
             {
               name: "Kelly Ryan",
@@ -653,7 +634,7 @@ async function seedGlobalConfigs() {
           id: "pharmacoevidence",
           company: "Pharmacoevidence",
           shortName: "Pharmacoevidence",
-          logoSrc: "/pharmocoevidence-logo.png",
+          logoSrc: "/media/logos/clients/pharmacoevidence.png",
           testimonials: [
             {
               name: "Rajdeep Kaur",
@@ -668,7 +649,7 @@ async function seedGlobalConfigs() {
           id: "dataminr",
           company: "Dataminr",
           shortName: "Dataminr",
-          logoSrc: "/images/dataminr-logo.png",
+          logoSrc: "/media/logos/clients/dataminr.svg",
           testimonials: [
             {
               name: "Fraser Charles",
@@ -683,7 +664,7 @@ async function seedGlobalConfigs() {
           id: "workspan",
           company: "WorkSpan",
           shortName: "WorkSpan",
-          logoSrc: "/workspan.svg",
+          logoSrc: "/media/logos/alliances/workspan.svg",
           testimonials: [
             {
               name: "Amit Sinha",
@@ -698,7 +679,7 @@ async function seedGlobalConfigs() {
           id: "nexla",
           company: "Nexla",
           shortName: "Nexla",
-          logoSrc: "/nexla.svg",
+          logoSrc: "/media/logos/clients/nexla.svg",
           testimonials: [
             {
               name: "Jayashree Rajan",
@@ -750,7 +731,7 @@ async function seedGlobalConfigs() {
           name: "Jen Dawson",
           role: "Founder & CEO, SaaSNova",
           byline: "Leading multi-cloud GTM operations across AWS, Azure, and Google Cloud",
-          avatar: "/jen-dp-cutout.png",
+          avatar: "/media/headshots/jen-dawson-founder.png",
           headline: "Meet Jen Dawson",
           subtitle: "A visionary leader driving SaaSNova's growth and impact",
           quote:
@@ -894,25 +875,25 @@ async function seedGlobalConfigs() {
           subtitle:
             "Leading enterprise software companies across Security, Infrastructure, Data & AI, and SaaS executing their AWS, Azure, and Google Cloud co-sell with SaaSNova.",
           items: [
-            { name: "Arctic Wolf", logoSrc: "/arcticwolf.png", logoClass: "h-12 sm:h-14 w-auto max-w-[170px] scale-110", domain: "Security" },
-            { name: "BeyondTrust", logoSrc: "/beyondtrust.svg", logoClass: "h-9 sm:h-11 w-auto max-w-[160px]", domain: "Security" },
-            { name: "HashiCorp", logoSrc: "/hashicorp-ar21.svg", logoClass: "h-10 sm:h-12 w-auto max-w-[160px]", domain: "Infrastructure" },
-            { name: "New Relic", logoSrc: "/newrelic.svg", logoClass: "h-11 sm:h-13 w-auto max-w-[165px]", domain: "Observability" },
-            { name: "Postman", logoSrc: "/Postman--Streamline-Svg-Logos.svg", logoClass: "h-11 sm:h-13 w-auto max-w-[160px]", domain: "DevTools" },
-            { name: "Druva", logoSrc: "/Druva_Logo_tagline_Color.svg", logoClass: "h-10 sm:h-12 w-auto max-w-[155px]", domain: "Cloud Data" },
-            { name: "Fastly", logoSrc: "/Fastly--Streamline-Svg-Logos.svg", logoClass: "h-10 sm:h-12 w-auto max-w-[160px]", domain: "Edge Cloud" },
-            { name: "ClickHouse", logoSrc: "/clickhouse-1.svg", logoClass: "h-10 sm:h-12 w-auto max-w-[160px]", domain: "Database" },
-            { name: "Denodo", logoSrc: "/denodo.svg", logoClass: "h-9 sm:h-11 w-auto max-w-[150px]", domain: "Data Integration" },
-            { name: "Kore.ai", logoSrc: "/kore-ai-logo-png_seeklogo-504534.png", logoClass: "h-12 sm:h-14 w-auto max-w-[170px] scale-115", domain: "Enterprise AI" },
-            { name: "Freshworks", logoSrc: "/freshworks-logo-png.png", logoClass: "h-11 sm:h-13 w-auto max-w-[160px]", domain: "Enterprise SaaS" },
-            { name: "Jamf", logoSrc: "/jamf.png", logoClass: "h-9 sm:h-11 w-auto max-w-[145px]", domain: "Apple Management" },
-            { name: "ZoomInfo", logoSrc: "/zoominfo.svg", logoClass: "h-9 sm:h-11 w-auto max-w-[160px]", domain: "GTM Intelligence" },
-            { name: "Veracode", logoSrc: "/veracode.svg", logoClass: "h-9 sm:h-11 w-auto max-w-[165px]", domain: "AppSec" },
-            { name: "Dataminr", logoSrc: "/images/dataminr-logo.png", logoClass: "h-10 sm:h-12 w-auto max-w-[160px]", domain: "Real-time AI" },
-            { name: "LiveRamp", logoSrc: "/liveramp.svg", logoClass: "h-9 sm:h-11 w-auto max-w-[160px]", domain: "Data Collaboration" },
-            { name: "Contrast Security", logoSrc: "/contrast-security.svg", logoClass: "h-9 sm:h-11 w-auto max-w-[170px]", domain: "Security" },
-            { name: "AppViewX", logoSrc: "/appviewx.svg", logoClass: "h-10 sm:h-12 w-auto max-w-[165px]", domain: "Certificate Lifecycle" },
-            { name: "Flywheel.io", logoSrc: "/flywheel.svg", logoClass: "h-9 sm:h-11 w-auto max-w-[165px]", domain: "Medical Imaging" },
+            { name: "Arctic Wolf", logoSrc: "/media/logos/clients/arctic-wolf.svg", logoClass: "h-12 sm:h-14 w-auto max-w-[170px] scale-110", domain: "Security" },
+            { name: "BeyondTrust", logoSrc: "/media/logos/clients/beyondtrust.svg", logoClass: "h-9 sm:h-11 w-auto max-w-[160px]", domain: "Security" },
+            { name: "HashiCorp", logoSrc: "/media/logos/clients/hashicorp.svg", logoClass: "h-10 sm:h-12 w-auto max-w-[160px]", domain: "Infrastructure" },
+            { name: "New Relic", logoSrc: "/media/logos/clients/new-relic.svg", logoClass: "h-11 sm:h-13 w-auto max-w-[165px]", domain: "Observability" },
+            { name: "Postman", logoSrc: "/media/logos/clients/postman.svg", logoClass: "h-11 sm:h-13 w-auto max-w-[160px]", domain: "DevTools" },
+            { name: "Druva", logoSrc: "/media/logos/clients/druva.svg", logoClass: "h-10 sm:h-12 w-auto max-w-[155px]", domain: "Cloud Data" },
+            { name: "Fastly", logoSrc: "/media/logos/clients/fastly.svg", logoClass: "h-10 sm:h-12 w-auto max-w-[160px]", domain: "Edge Cloud" },
+            { name: "ClickHouse", logoSrc: "/media/logos/clients/clickhouse.svg", logoClass: "h-10 sm:h-12 w-auto max-w-[160px]", domain: "Database" },
+            { name: "Denodo", logoSrc: "/media/logos/clients/denodo.svg", logoClass: "h-9 sm:h-11 w-auto max-w-[150px]", domain: "Data Integration" },
+            { name: "Kore.ai", logoSrc: "/media/logos/clients/kore-ai.svg", logoClass: "h-12 sm:h-14 w-auto max-w-[170px] scale-115", domain: "Enterprise AI" },
+            { name: "Freshworks", logoSrc: "/media/logos/clients/freshworks.svg", logoClass: "h-11 sm:h-13 w-auto max-w-[160px]", domain: "Enterprise SaaS" },
+            { name: "Jamf", logoSrc: "/media/logos/clients/jamf.svg", logoClass: "h-9 sm:h-11 w-auto max-w-[145px]", domain: "Apple Management" },
+            { name: "ZoomInfo", logoSrc: "/media/logos/clients/zoominfo.svg", logoClass: "h-9 sm:h-11 w-auto max-w-[160px]", domain: "GTM Intelligence" },
+            { name: "Veracode", logoSrc: "/media/logos/clients/veracode.svg", logoClass: "h-9 sm:h-11 w-auto max-w-[165px]", domain: "AppSec" },
+            { name: "Dataminr", logoSrc: "/media/logos/clients/dataminr.svg", logoClass: "h-10 sm:h-12 w-auto max-w-[160px]", domain: "Real-time AI" },
+            { name: "LiveRamp", logoSrc: "/media/logos/clients/liveramp.svg", logoClass: "h-9 sm:h-11 w-auto max-w-[160px]", domain: "Data Collaboration" },
+            { name: "Contrast Security", logoSrc: "/media/logos/clients/contrast-security.svg", logoClass: "h-9 sm:h-11 w-auto max-w-[170px]", domain: "Security" },
+            { name: "AppViewX", logoSrc: "/media/logos/clients/appviewx.svg", logoClass: "h-10 sm:h-12 w-auto max-w-[165px]", domain: "Certificate Lifecycle" },
+            { name: "Flywheel.io", logoSrc: "/media/logos/clients/flywheel.svg", logoClass: "h-9 sm:h-11 w-auto max-w-[165px]", domain: "Medical Imaging" },
           ],
           moreBadgeTitle: "+ 80 More",
           moreBadgeSubtitle: "ACROSS HYPERSCALERS",
@@ -929,7 +910,7 @@ async function seedGlobalConfigs() {
             "We don't advise from the sidelines or hand over slide decks for your team to decipher. We embed directly as your operator on the field, taking ownership of cloud co-sell registration, reps, and board-level attributable revenue until the engine runs on its own.",
           authorName: "Jen Dawson",
           authorRole: "Founder & CEO, SaaSNova",
-          authorAvatar: "/jen-dp.jpg",
+          authorAvatar: "/media/headshots/jen-dawson-avatar-full.jpg",
           primaryCtaText: "Book a 30-min Strategy Session",
           primaryCtaLink:
             "https://calendly.com/jen-saasnova/founder-strategy-session-scale-your-gtm-via-aws",
@@ -1380,37 +1361,37 @@ async function seedGlobalConfigs() {
         },
         storefront: {
           row1Logos: [
-            { name: "New Relic", src: "/newrelic.svg" },
-            { name: "Druva", src: "/Druva_Logo_tagline_Color.svg" },
-            { name: "Freshworks", src: "/freshworks-logo-png.png" },
-            { name: "Postman", src: "/postman.svg" },
-            { name: "HashiCorp", src: "/hashicorp-ar21.svg" },
-            { name: "Arctic Wolf", src: "/arcticwolf.png" },
-            { name: "ClickHouse", src: "/clickhouse-1.svg" },
-            { name: "ZoomInfo", src: "/zoominfo.svg" },
-            { name: "Safe", src: "/safe.svg" },
-            { name: "Denodo", src: "/denodo.svg" },
-            { name: "Jamf", src: "/jamf.png" },
+            { name: "New Relic", src: "/media/logos/clients/new-relic.svg" },
+            { name: "Druva", src: "/media/logos/clients/druva.svg" },
+            { name: "Freshworks", src: "/media/logos/clients/freshworks.svg" },
+            { name: "Postman", src: "/media/logos/clients/postman.svg" },
+            { name: "HashiCorp", src: "/media/logos/clients/hashicorp.svg" },
+            { name: "Arctic Wolf", src: "/media/logos/clients/arctic-wolf.svg" },
+            { name: "ClickHouse", src: "/media/logos/clients/clickhouse.svg" },
+            { name: "ZoomInfo", src: "/media/logos/clients/zoominfo.svg" },
+            { name: "Safe", src: "/media/logos/clients/safe-security.svg" },
+            { name: "Denodo", src: "/media/logos/clients/denodo.svg" },
+            { name: "Jamf", src: "/media/logos/clients/jamf.svg" },
           ],
           row2Logos: [
-            { name: "Carahsoft", src: "/carahsoft.svg" },
-            { name: "Nexla", src: "/nexla.svg" },
-            { name: "Kore.ai", src: "/kore-ai-logo-png_seeklogo-504534.png" },
-            { name: "Fastly", src: "/Fastly--Streamline-Svg-Logos.svg" },
-            { name: "BeyondTrust", src: "/beyondtrust.svg" },
-            { name: "Contrast Security", src: "/contrast-security.svg" },
-            { name: "Workspan", src: "/workspan.svg" },
-            { name: "AppViewX", src: "/appviewx.svg" },
-            { name: "LiveRamp", src: "/liveramp.svg" },
-            { name: "Penta Security", src: "/pentasecurity.svg" },
-            { name: "PharmacoEvidence", src: "/pharmocoevidence-logo.png" },
+            { name: "Carahsoft", src: "/media/logos/alliances/carahsoft.svg" },
+            { name: "Nexla", src: "/media/logos/clients/nexla.svg" },
+            { name: "Kore.ai", src: "/media/logos/clients/kore-ai.svg" },
+            { name: "Fastly", src: "/media/logos/clients/fastly.svg" },
+            { name: "BeyondTrust", src: "/media/logos/clients/beyondtrust.svg" },
+            { name: "Contrast Security", src: "/media/logos/clients/contrast-security.svg" },
+            { name: "Workspan", src: "/media/logos/alliances/workspan.svg" },
+            { name: "AppViewX", src: "/media/logos/clients/appviewx.svg" },
+            { name: "LiveRamp", src: "/media/logos/clients/liveramp.svg" },
+            { name: "Penta Security", src: "/media/logos/clients/penta-security.png" },
+            { name: "PharmacoEvidence", src: "/media/logos/clients/pharmacoevidence.png" },
           ],
           stories: [
             {
               id: "aws-storefront",
               company: "Amazon Web Services (AWS)",
               shortName: "AWS",
-              logoSrc: "/aws-logo.png",
+              logoSrc: "/media/logos/cloud/aws.svg",
               testimonials: [
                 {
                   name: "AWS Marketplace Product Leader",
@@ -1425,7 +1406,7 @@ async function seedGlobalConfigs() {
               id: "isv-storefront",
               company: "Global ISV Leadership",
               shortName: "Global ISV",
-              logoSrc: "/postman.svg",
+              logoSrc: "/media/logos/clients/postman.svg",
               testimonials: [
                 {
                   name: "Global ISV CEO",
@@ -1440,7 +1421,7 @@ async function seedGlobalConfigs() {
               id: "saasnova-storefront",
               company: "SaaSNova Alliances",
               shortName: "SaaSNova",
-              logoSrc: "/images/saasify-logo.png",
+              logoSrc: "/media/logos/alliances/saasify.png",
               testimonials: [
                 {
                   name: "SaaSNova Founder",
@@ -1589,34 +1570,6 @@ async function seedMediaAssets() {
       },
     });
   }
-
-  for (let i = 0; i < CLIENT_LOGO_ASSETS.length; i++) {
-    const logo = CLIENT_LOGO_ASSETS[i];
-    await prisma.mediaAsset.upsert({
-      where: { id: logo.id },
-      update: {
-        name: `${logo.name} Client Logo`,
-        category: "client_logos",
-        src: logo.src,
-        alt: logo.name,
-        fileSize: "SVG/PNG",
-        tags: ["Client", "ISV", "Marquee"],
-        inUseLocations: ["Homepage Client Logos Marquee"],
-        sortOrder: 100 + i,
-      },
-      create: {
-        id: logo.id,
-        name: `${logo.name} Client Logo`,
-        category: "client_logos",
-        src: logo.src,
-        alt: logo.name,
-        fileSize: "SVG/PNG",
-        tags: ["Client", "ISV", "Marquee"],
-        inUseLocations: ["Homepage Client Logos Marquee"],
-        sortOrder: 100 + i,
-      },
-    });
-  }
 }
 
 async function seedResources() {
@@ -1636,7 +1589,7 @@ async function seedResources() {
         readTime: post.readTime,
         authorName: full?.author.name ?? post.author,
         authorRole: full?.author.role ?? "Founder & Cloud GTM Architect",
-        authorAvatar: full?.author.avatar ?? "/images/jen-dp.jpg",
+        authorAvatar: full?.author.avatar ?? "/media/headshots/jen-dawson-avatar-full.jpg",
         image: post.image,
         summary: post.summary,
         takeaways: post.takeaways,
@@ -1657,7 +1610,7 @@ async function seedResources() {
         readTime: post.readTime,
         authorName: full?.author.name ?? post.author,
         authorRole: full?.author.role ?? "Founder & Cloud GTM Architect",
-        authorAvatar: full?.author.avatar ?? "/images/jen-dp.jpg",
+        authorAvatar: full?.author.avatar ?? "/media/headshots/jen-dawson-avatar-full.jpg",
         image: post.image,
         summary: post.summary,
         takeaways: post.takeaways,
@@ -1902,103 +1855,7 @@ async function seedCareerRoles() {
   }
 }
 
-async function seedCrmAndAudit() {
-  for (const lead of INITIAL_LEADS) {
-    await prisma.leadInquiry.upsert({
-      where: { refCode: lead.refCode },
-      update: {},
-      create: {
-        id: lead.id,
-        refCode: lead.refCode,
-        firstName: lead.firstName,
-        lastName: lead.lastName,
-        email: lead.email,
-        company: lead.company,
-        targetCloud: lead.targetCloud,
-        marketplaceStatus: lead.marketplaceStatus,
-        serviceInterest: lead.serviceInterest,
-        message: lead.message,
-        status: lead.status,
-        notes: lead.notes ?? null,
-      },
-    });
-  }
-
-  for (const booking of INITIAL_CALENDLY_BOOKINGS) {
-    await prisma.calendlyBooking.upsert({
-      where: { bookingRef: booking.bookingRef },
-      update: {},
-      create: {
-        id: booking.id,
-        bookingRef: booking.bookingRef,
-        inviteeName: booking.inviteeName,
-        inviteeEmail: booking.inviteeEmail,
-        company: booking.company,
-        sessionType: booking.sessionType,
-        scheduledTime: booking.scheduledTime,
-        duration: booking.duration,
-        sourcePage: booking.sourcePage,
-        triggerCta: booking.triggerCta,
-        host: booking.host,
-        status: booking.status,
-        meetingUrl: booking.meetingUrl,
-        notes: booking.notes ?? null,
-      },
-    });
-  }
-
-  for (const tick of INITIAL_TICKETS) {
-    await prisma.supportTicket.upsert({
-      where: { ticketNumber: tick.ticketNumber },
-      update: {},
-      create: {
-        id: tick.id,
-        ticketNumber: tick.ticketNumber,
-        firstName: tick.firstName,
-        lastName: tick.lastName,
-        email: tick.email,
-        company: tick.company,
-        category: tick.category,
-        priority: tick.priority,
-        message: tick.message,
-        status: tick.status,
-        assignedTo: tick.assignedTo ?? null,
-      },
-    });
-  }
-
-  for (const sub of INITIAL_SUBSCRIBERS) {
-    await prisma.newsletterSubscriber.upsert({
-      where: { email: sub.email },
-      update: {},
-      create: {
-        id: sub.id,
-        email: sub.email,
-        sourcePage: sub.sourcePage,
-        status: sub.status,
-      },
-    });
-  }
-
-  for (const partner of INITIAL_PARTNERS) {
-    await prisma.partnerRegistration.upsert({
-      where: { id: partner.id },
-      update: {},
-      create: {
-        id: partner.id,
-        name: partner.name,
-        email: partner.email,
-        company: partner.company,
-        cloudEcosystem: partner.cloudEcosystem,
-        orgType: partner.orgType,
-        focusArea: partner.focusArea,
-        jobTitle: partner.jobTitle ?? null,
-        division: partner.division ?? null,
-        status: partner.status,
-      },
-    });
-  }
-
+async function seedAuditLogs() {
   for (const log of INITIAL_AUDIT_LOGS) {
     await prisma.auditLog.upsert({
       where: { id: log.id },
@@ -2029,7 +1886,7 @@ async function main() {
   await seedMediaAssets();
   await seedResources();
   await seedCareerRoles();
-  await seedCrmAndAudit();
+  await seedAuditLogs();
   console.log("Database seed completed successfully.");
 }
 

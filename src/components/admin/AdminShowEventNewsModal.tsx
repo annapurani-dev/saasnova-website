@@ -422,7 +422,7 @@ export default function AdminShowEventNewsModal({
                         onChange={(e) =>
                           setShowForm({ ...showForm, duration: e.target.value })
                         }
-                        placeholder={showForm.format === "short" ? "e.g. 55 sec" : "e.g. 24 min"}
+                        placeholder="Enter video duration"
                         className="w-full px-3.5 py-2 text-xs sm:text-sm text-slate-800 rounded-xl border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden"
                       />
                     </div>
@@ -453,7 +453,7 @@ export default function AdminShowEventNewsModal({
                       type="text"
                       value={showForm.title}
                       onChange={(e) => setShowForm({ ...showForm, title: e.target.value })}
-                      placeholder="e.g. Why Most Cloud Marketplace Listings Never Drive Pipeline"
+                      placeholder="Enter video title"
                       className="w-full px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-900 rounded-xl border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden"
                     />
                   </div>
@@ -468,7 +468,7 @@ export default function AdminShowEventNewsModal({
                       onChange={(e) =>
                         setShowForm({ ...showForm, youtubeInput: e.target.value })
                       }
-                      placeholder="Paste https://youtube.com/watch?v=... or raw video ID"
+                      placeholder="Enter YouTube link or video ID"
                       className="w-full px-3.5 py-2 text-xs sm:text-sm font-mono text-slate-800 rounded-xl border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden"
                     />
                     {cleanYoutubeId && (
@@ -541,7 +541,7 @@ export default function AdminShowEventNewsModal({
                       type="text"
                       value={eventForm.title}
                       onChange={(e) => setEventForm({ ...eventForm, title: e.target.value })}
-                      placeholder="e.g. SaaSNova Executive Networking Dinner"
+                      placeholder="Enter event name"
                       className="w-full px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-900 rounded-xl border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden"
                     />
                   </div>
@@ -555,7 +555,7 @@ export default function AdminShowEventNewsModal({
                         type="text"
                         value={eventForm.date}
                         onChange={(e) => setEventForm({ ...eventForm, date: e.target.value })}
-                        placeholder="e.g. Tuesday, December 1 | 7–9 PM"
+                        placeholder="Enter date and time"
                         className="w-full px-3.5 py-2 text-xs sm:text-sm text-slate-800 rounded-xl border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden"
                       />
                     </div>
@@ -570,7 +570,7 @@ export default function AdminShowEventNewsModal({
                         onChange={(e) =>
                           setEventForm({ ...eventForm, location: e.target.value })
                         }
-                        placeholder="e.g. Las Vegas, NV"
+                        placeholder="Enter city or location"
                         className="w-full px-3.5 py-2 text-xs sm:text-sm text-slate-800 rounded-xl border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden"
                       />
                     </div>
@@ -583,7 +583,7 @@ export default function AdminShowEventNewsModal({
                         type="text"
                         value={eventForm.venue}
                         onChange={(e) => setEventForm({ ...eventForm, venue: e.target.value })}
-                        placeholder="e.g. RPM Italian · Caesars Palace"
+                        placeholder="Enter venue details"
                         className="w-full px-3.5 py-2 text-xs sm:text-sm text-slate-800 rounded-xl border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden"
                       />
                     </div>
@@ -596,7 +596,7 @@ export default function AdminShowEventNewsModal({
                         type="text"
                         value={eventForm.tag}
                         onChange={(e) => setEventForm({ ...eventForm, tag: e.target.value })}
-                        placeholder="e.g. March 2026 or Keynote"
+                        placeholder="Enter tag text"
                         className="w-full px-3.5 py-2 text-xs sm:text-sm text-slate-800 rounded-xl border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden"
                       />
                     </div>
@@ -670,7 +670,7 @@ export default function AdminShowEventNewsModal({
                         onChange={(e) =>
                           setEventForm({ ...eventForm, ctaText: e.target.value })
                         }
-                        placeholder="e.g. Request Your Spot"
+                        placeholder="Enter button label"
                         className="w-full px-3.5 py-2 text-xs sm:text-sm text-slate-800 rounded-xl border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden"
                       />
                     </div>
@@ -689,7 +689,7 @@ export default function AdminShowEventNewsModal({
                             ? setEventForm({ ...eventForm, rsvpUrl: e.target.value })
                             : setEventForm({ ...eventForm, externalLink: e.target.value })
                         }
-                        placeholder="https://..."
+                        placeholder="Enter full URL"
                         className="w-full px-3.5 py-2 text-xs sm:text-sm font-mono text-slate-800 rounded-xl border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden"
                       />
                     </div>
@@ -723,7 +723,7 @@ export default function AdminShowEventNewsModal({
                       type="text"
                       value={newsForm.title}
                       onChange={(e) => setNewsForm({ ...newsForm, title: e.target.value })}
-                      placeholder="e.g. SaaSNova Selected as Launch Partner for AWS Marketplace Storefront"
+                      placeholder="Enter headline"
                       className="w-full px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-900 rounded-xl border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden"
                     />
                   </div>
@@ -739,7 +739,7 @@ export default function AdminShowEventNewsModal({
                         onChange={(e) =>
                           setNewsForm({ ...newsForm, category: e.target.value })
                         }
-                        placeholder="e.g. Press Release or Partnership"
+                        placeholder="Enter category"
                         className="w-full px-3.5 py-2 text-xs sm:text-sm text-slate-800 rounded-xl border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden"
                       />
                     </div>
@@ -754,7 +754,7 @@ export default function AdminShowEventNewsModal({
                         onChange={(e) =>
                           setNewsForm({ ...newsForm, location: e.target.value })
                         }
-                        placeholder="e.g. New York, NY"
+                        placeholder="Enter dateline city"
                         className="w-full px-3.5 py-2 text-xs sm:text-sm text-slate-800 rounded-xl border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden"
                       />
                     </div>
@@ -767,7 +767,7 @@ export default function AdminShowEventNewsModal({
                         type="text"
                         value={newsForm.date}
                         onChange={(e) => setNewsForm({ ...newsForm, date: e.target.value })}
-                        placeholder="e.g. June 16, 2026"
+                        placeholder="Enter release date"
                         className="w-full px-3.5 py-2 text-xs sm:text-sm text-slate-800 rounded-xl border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden"
                       />
                     </div>
@@ -838,7 +838,7 @@ export default function AdminShowEventNewsModal({
                       type="text"
                       value={newsForm.url}
                       onChange={(e) => setNewsForm({ ...newsForm, url: e.target.value })}
-                      placeholder="https://einpresswire.com/... or /solutions/storefront"
+                      placeholder="Enter a page route or full URL"
                       className="w-full px-3.5 py-2 text-xs sm:text-sm font-mono text-slate-800 rounded-xl border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden"
                     />
                   </div>
@@ -870,7 +870,7 @@ export default function AdminShowEventNewsModal({
                         <input type="text"
                           value={articleForm.masthead}
                           onChange={(e) => setArticleForm({ ...articleForm, masthead: e.target.value })}
-                          placeholder="THE SAASNOVA CHRONICLE"
+                          placeholder="Enter masthead"
                           className="w-full px-3 py-2 text-xs text-slate-800 rounded-lg border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden leading-relaxed"
                         />
                       </div>
@@ -879,7 +879,7 @@ export default function AdminShowEventNewsModal({
                         <input type="text"
                           value={articleForm.cardMasthead}
                           onChange={(e) => setArticleForm({ ...articleForm, cardMasthead: e.target.value })}
-                          placeholder="SAASNOVA CHRONICLE"
+                          placeholder="Enter card masthead"
                           className="w-full px-3 py-2 text-xs text-slate-800 rounded-lg border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden leading-relaxed"
                         />
                       </div>
@@ -888,7 +888,7 @@ export default function AdminShowEventNewsModal({
                         <input type="text"
                           value={articleForm.volume}
                           onChange={(e) => setArticleForm({ ...articleForm, volume: e.target.value })}
-                          placeholder="VOL. 26 · NO. 6"
+                          placeholder="Enter volume and issue"
                           className="w-full px-3 py-2 text-xs text-slate-800 rounded-lg border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden leading-relaxed"
                         />
                       </div>
@@ -897,7 +897,7 @@ export default function AdminShowEventNewsModal({
                         <input type="text"
                           value={articleForm.issueDate}
                           onChange={(e) => setArticleForm({ ...articleForm, issueDate: e.target.value })}
-                          placeholder="Tuesday, June 16, 2026"
+                          placeholder="Enter issue date"
                           className="w-full px-3 py-2 text-xs text-slate-800 rounded-lg border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden leading-relaxed"
                         />
                       </div>
@@ -907,7 +907,7 @@ export default function AdminShowEventNewsModal({
                         <input type="text"
                           value={articleForm.dateline}
                           onChange={(e) => setArticleForm({ ...articleForm, dateline: e.target.value })}
-                          placeholder="NEW YORK, NY &amp; SEATTLE, WA"
+                          placeholder="Enter dateline"
                           className="w-full px-3 py-2 text-xs text-slate-800 rounded-lg border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden leading-relaxed"
                         />
                       </div>
@@ -934,7 +934,7 @@ export default function AdminShowEventNewsModal({
                         <textarea rows={6}
                           value={articleForm.paragraphs}
                           onChange={(e) => setArticleForm({ ...articleForm, paragraphs: e.target.value })}
-                          placeholder="Paragraph one..."
+                          placeholder="Enter body paragraphs"
                           className="w-full px-3 py-2 text-xs text-slate-800 rounded-lg border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden leading-relaxed"
                         />
                       </div>
@@ -943,7 +943,7 @@ export default function AdminShowEventNewsModal({
                         <textarea rows={4}
                           value={articleForm.quotes}
                           onChange={(e) => setArticleForm({ ...articleForm, quotes: e.target.value })}
-                          placeholder="Jen Dawson | Founder &amp; CEO, SaaSNova | Quote text"
+                          placeholder="Enter one quote per line: Speaker | Role | Quote"
                           className="w-full px-3 py-2 text-xs text-slate-800 rounded-lg border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden leading-relaxed"
                         />
                       </div>
@@ -952,7 +952,7 @@ export default function AdminShowEventNewsModal({
                         <textarea rows={4}
                           value={articleForm.deliverables}
                           onChange={(e) => setArticleForm({ ...articleForm, deliverables: e.target.value })}
-                          placeholder="Branded Seller Architecture | Custom brand hub layout..."
+                          placeholder="Enter one deliverable per line: Title | Description"
                           className="w-full px-3 py-2 text-xs text-slate-800 rounded-lg border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden leading-relaxed"
                         />
                       </div>
@@ -971,7 +971,7 @@ export default function AdminShowEventNewsModal({
                         <input type="text"
                           value={articleForm.briefAttribution}
                           onChange={(e) => setArticleForm({ ...articleForm, briefAttribution: e.target.value })}
-                          placeholder="Hussein Khazaal, AWS"
+                          placeholder="Enter attribution"
                           className="w-full px-3 py-2 text-xs text-slate-800 rounded-lg border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden leading-relaxed"
                         />
                       </div>
@@ -980,7 +980,7 @@ export default function AdminShowEventNewsModal({
                         <input type="text"
                           value={articleForm.wireSource}
                           onChange={(e) => setArticleForm({ ...articleForm, wireSource: e.target.value })}
-                          placeholder="SaaSNova Global Communications Desk"
+                          placeholder="Enter wire source"
                           className="w-full px-3 py-2 text-xs text-slate-800 rounded-lg border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden leading-relaxed"
                         />
                       </div>
@@ -989,7 +989,7 @@ export default function AdminShowEventNewsModal({
                         <input type="text"
                           value={articleForm.wireContact}
                           onChange={(e) => setArticleForm({ ...articleForm, wireContact: e.target.value })}
-                          placeholder="press@saasnova.ai"
+                          placeholder="Enter media contact email"
                           className="w-full px-3 py-2 text-xs text-slate-800 rounded-lg border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden leading-relaxed"
                         />
                       </div>
@@ -998,7 +998,7 @@ export default function AdminShowEventNewsModal({
                         <input type="text"
                           value={articleForm.wireDistribution}
                           onChange={(e) => setArticleForm({ ...articleForm, wireDistribution: e.target.value })}
-                          placeholder="Enterprise SaaS, Cloud Marketplaces"
+                          placeholder="Enter channels, separated by commas"
                           className="w-full px-3 py-2 text-xs text-slate-800 rounded-lg border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden leading-relaxed"
                         />
                       </div>

@@ -17,6 +17,7 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
+  serverExternalPackages: ["@google-analytics/data", "google-auth-library"],
   experimental: {
     turbopackPluginRuntimeStrategy: "workerThreads",
   },

@@ -116,7 +116,6 @@ export interface PartnerDossier {
   formConfig: {
     formTitle: string;
     formDescription: string;
-    emailPlaceholder: string;
     emailLabel: string;
     aliasLabel?: string;
     aliasPlaceholder?: string;
@@ -138,7 +137,7 @@ export const PARTNERS_REGISTRY: Record<string, PartnerDossier> = {
     tagline: "Accelerating ISV Accelerate & ACE Field Co-Sell Alignment",
     summary:
       "Direct engagement bridge for Amazonians, AWS Partner Development Managers (PDMs), and Solution Architects to co-pilot high-velocity enterprise pipeline.",
-    logo: "/aws-logo.png",
+    logo: "/media/logos/cloud/aws.svg",
     accentColor: "from-amber-500/20 to-orange-500/10 border-amber-300/40 text-amber-700",
     stats: [
       { label: "Co-Sell Alignment", value: "ISV Accelerate" },
@@ -158,7 +157,6 @@ export const PARTNERS_REGISTRY: Record<string, PartnerDossier> = {
       formTitle: "Register Joint Opportunity / AWS SME Channel",
       formDescription: "Connect directly with SaaSNova's Cloud Alliance Leadership for active pipeline synchronization.",
       emailLabel: "Corporate Amazon Email",
-      emailPlaceholder: "alias@amazon.com",
       aliasLabel: "AWS Alias / Login",
       aliasPlaceholder: "e.g. jsmith",
       customFieldLabel: "AWS Practice / Organization",
@@ -178,7 +176,7 @@ export const PARTNERS_REGISTRY: Record<string, PartnerDossier> = {
     tagline: "MACC Drawdowns & Microsoft Commercial Marketplace Mastery",
     summary:
       "Empowering Microsoft Account Executives and Specialists to decrement enterprise customer MACC commitments while unlocking IP Co-Sell incentives.",
-    logo: "/azure-logo.png",
+    logo: "/media/logos/cloud/microsoft-azure.svg",
     accentColor: "from-blue-500/20 to-sky-500/10 border-blue-300/40 text-blue-700",
     stats: [
       { label: "Commitment Drawdown", value: "100% MACC" },
@@ -198,7 +196,6 @@ export const PARTNERS_REGISTRY: Record<string, PartnerDossier> = {
       formTitle: "Register Azure Co-Sell Alignment",
       formDescription: "Coordinate joint customer pipeline and initiate custom private offer terms.",
       emailLabel: "Corporate Microsoft Email",
-      emailPlaceholder: "name@microsoft.com",
       aliasLabel: "Microsoft Alias / Alias ID",
       aliasPlaceholder: "e.g. v-alias or alias",
       customFieldLabel: "Solution Area / Industry Unit",
@@ -218,7 +215,7 @@ export const PARTNERS_REGISTRY: Record<string, PartnerDossier> = {
     tagline: "Committed Spend Drawdown & Joint GTM Co-Piloting",
     summary:
       "Accelerating customer adoption through Google Cloud Marketplace private contracts and direct Field rep compensation alignment.",
-    logo: "/gcp-logo.png",
+    logo: "/media/logos/cloud/google-cloud.svg",
     accentColor: "from-emerald-500/20 to-teal-500/10 border-emerald-300/40 text-emerald-700",
     stats: [
       { label: "Committed Spend", value: "100% Drawdown" },
@@ -238,7 +235,6 @@ export const PARTNERS_REGISTRY: Record<string, PartnerDossier> = {
       formTitle: "Register GCP Co-Sell Alignment",
       formDescription: "Partner with SaaSNova to close joint enterprise workloads under Google Cloud committed contracts.",
       emailLabel: "Corporate Google Email",
-      emailPlaceholder: "username@google.com",
       aliasLabel: "LDAP / Corp ID",
       aliasPlaceholder: "e.g. username",
       customFieldLabel: "Region / Operating Unit",
@@ -258,7 +254,7 @@ export const PARTNERS_REGISTRY: Record<string, PartnerDossier> = {
     tagline: "Listing Infrastructure + GTM Execution",
     summary:
       "SaaSNova drives GTM strategy and cloud field alignment, SaaSify handles marketplace operations and automation. Both run in parallel so you don't lose weeks to handoffs.",
-    logo: "/images/saasify-logo.png",
+    logo: "/media/logos/alliances/saasify.png",
     accentColor: "from-sky-500/20 to-blue-500/10 border-sky-300/40 text-[#008BF8]",
     partnerWebsiteUrl: "https://saasify.ai",
     partnerWebsiteLabel: "Visit SaaSify",
@@ -369,7 +365,7 @@ export const PARTNERS_REGISTRY: Record<string, PartnerDossier> = {
       title: "SaaSNova x SaaSify at RSAC 2026",
       description:
         "SaaSNova and SaaSify joined forces on the ground at RSA Conference 2026, San Francisco, to help ISVs solve the Cloud GTM puzzle. In the 2026 cloud landscape, a great product is only half the battle. To win, ISVs need a validated GTM strategy and the automated infrastructure to back it up.",
-      linkUrl: "/resources/blog-aws-prm-deadline",
+      linkUrl: "/resources?view=blog&article=blog-aws-prm-deadline",
       linkLabel: "Read the RSAC 2026 Recap",
     },
 
@@ -380,7 +376,6 @@ export const PARTNERS_REGISTRY: Record<string, PartnerDossier> = {
       formTitle: "Book Starter Bundle Strategy Session",
       formDescription: "Schedule a joint discovery session with SaaSNova and SaaSify architects to assess your readiness.",
       emailLabel: "Work Email",
-      emailPlaceholder: "you@company.com",
       customFieldLabel: "Current Cloud Provider & Status",
       customFieldPlaceholder: "e.g. AWS ISV Accelerate / Exploring First Listing",
       submitButtonText: "Request Starter Bundle Dossier",
@@ -398,7 +393,7 @@ export const PARTNERS_REGISTRY: Record<string, PartnerDossier> = {
     tagline: "Co-Sell Execution x Pipeline Intelligence",
     summary:
       "Unifying intelligence platforms with rigorous field execution to maintain a complete, organized overview of your alliance motion across global hyperscalers.",
-    logo: "/workspan.svg",
+    logo: "/media/logos/alliances/workspan.svg",
     accentColor: "from-sky-500/20 to-blue-500/10 border-sky-300/40 text-[#008BF8]",
     partnerWebsiteUrl: "https://workspan.com",
     partnerWebsiteLabel: "Visit Workspan",
@@ -455,7 +450,6 @@ export const PARTNERS_REGISTRY: Record<string, PartnerDossier> = {
       formTitle: "Connect Co-Sell Sync",
       formDescription: "Integrate your Workspan network with SaaSNova for transparent pipeline co-management.",
       emailLabel: "Work Email",
-      emailPlaceholder: "you@company.com",
       customFieldLabel: "CRM & Co-Sell Network Size",
       customFieldPlaceholder: "e.g. Salesforce Enterprise + AWS & Azure",
       submitButtonText: "Initiate Workspan Network Sync",
@@ -473,7 +467,7 @@ export const PARTNERS_REGISTRY: Record<string, PartnerDossier> = {
     tagline: "SI Delivery x Cloud GTM Execution",
     summary:
       "Unifying enterprise deployment frameworks with continuous commercial alignment to solidify cloud marketplace adoption strategies.",
-    logo: "/pronix.svg",
+    logo: "/media/logos/alliances/pronix.png",
     accentColor: "from-emerald-500/20 to-teal-500/10 border-emerald-300/40 text-[#10B981]",
     partnerWebsiteUrl: "https://pronixinc.com",
     partnerWebsiteLabel: "Visit Pronix",
@@ -530,7 +524,6 @@ export const PARTNERS_REGISTRY: Record<string, PartnerDossier> = {
       formTitle: "Request Joint Solution Architecture",
       formDescription: "Engage Pronix and SaaSNova for multi-cloud deployment or enterprise modernization.",
       emailLabel: "Work Email",
-      emailPlaceholder: "you@enterprise.com",
       customFieldLabel: "Project Scope / Technology Stack",
       customFieldPlaceholder: "e.g. AWS EKS Migration, Hybrid Cloud Integration",
       submitButtonText: "Connect with Pronix Delivery Lead",
@@ -548,7 +541,7 @@ export const PARTNERS_REGISTRY: Record<string, PartnerDossier> = {
     tagline: "Ecosystem Reach x AWS GTM Execution",
     summary:
       "Combining Carahsoft's massive public sector and technology ecosystem with SaaSNova's hands-on AWS Marketplace execution to scale ISV revenue through the channel.",
-    logo: "/carahsoft.svg",
+    logo: "/media/logos/alliances/carahsoft.svg",
     accentColor: "from-pink-500/20 to-rose-500/10 border-pink-300/40 text-[#FA0F9C]",
     partnerWebsiteUrl: "https://www.carahsoft.com",
     partnerWebsiteLabel: "Visit Carahsoft",
@@ -629,7 +622,6 @@ export const PARTNERS_REGISTRY: Record<string, PartnerDossier> = {
       formTitle: "Public Sector Contract Inquiries",
       formDescription: "Determine contracting vehicles, CPPO pricing schedules, and government buyer eligibility.",
       emailLabel: "Agency / Corporate Email (.gov, .mil, or .com)",
-      emailPlaceholder: "name@agency.gov",
       customFieldLabel: "Target Agency or Contract Vehicle",
       customFieldPlaceholder: "e.g. DoD, Dept of Veterans Affairs, NASA SEWP V",
       submitButtonText: "Inquire with Public Sector Desk",

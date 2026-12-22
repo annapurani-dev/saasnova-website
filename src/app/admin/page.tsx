@@ -53,11 +53,6 @@ import {
 import {
   INITIAL_PAGES_CONTENT,
   INITIAL_MEDIA_ASSETS,
-  INITIAL_CALENDLY_BOOKINGS,
-  INITIAL_LEADS,
-  INITIAL_TICKETS,
-  INITIAL_SUBSCRIBERS,
-  INITIAL_PARTNERS,
   INITIAL_RAG_STATE,
   DEFAULT_ANNOUNCEMENT_STRIP,
   DEFAULT_GLOBAL_HEADER,
@@ -217,11 +212,11 @@ export default function AdminDashboardPage() {
   const [pagesContent, setPagesContent] = useState<WebsitePageContent[]>(INITIAL_PAGES_CONTENT);
   const [savedPagesContent, setSavedPagesContent] = useState<WebsitePageContent[]>(INITIAL_PAGES_CONTENT);
   const [mediaAssets, setMediaAssets] = useState<MediaAssetItem[]>(INITIAL_MEDIA_ASSETS);
-  const [calendlyBookings, setCalendlyBookings] = useState<CalendlyBookingItem[]>(INITIAL_CALENDLY_BOOKINGS);
-  const [leads, setLeads] = useState<LeadInquiryItem[]>(INITIAL_LEADS);
-  const [tickets, setTickets] = useState<SupportTicketItem[]>(INITIAL_TICKETS);
-  const [subscribers, setSubscribers] = useState<NewsletterSubscriberItem[]>(INITIAL_SUBSCRIBERS);
-  const [partners, setPartners] = useState<PartnerRegistrationItem[]>(INITIAL_PARTNERS);
+  const [calendlyBookings, setCalendlyBookings] = useState<CalendlyBookingItem[]>([]);
+  const [leads, setLeads] = useState<LeadInquiryItem[]>([]);
+  const [tickets, setTickets] = useState<SupportTicketItem[]>([]);
+  const [subscribers, setSubscribers] = useState<NewsletterSubscriberItem[]>([]);
+  const [partners, setPartners] = useState<PartnerRegistrationItem[]>([]);
   const [careerApplications, setCareerApplications] = useState<CareerApplicationItem[]>([]);
   const [careerRoles, setCareerRoles] = useState<AdminCareerRoleItem[]>([]);
   const [alertChannelStatus, setAlertChannelStatus] = useState<AlertChannelConfigPreview>({
@@ -1687,7 +1682,7 @@ export default function AdminDashboardPage() {
       }),
       readTime: "5 min read",
       author: "Jen Dawson",
-      image: "/blog-default.jpg",
+      image: "/media/defaults/resource-cover.jpg",
       summary: "Add a concise summary explaining key takeaways for SaaS ISVs...",
       takeaways: ["Key action point 1", "Strategic milestone 2"],
       contentParagraphs: ["Enter full narrative body copy here..."],
@@ -1745,7 +1740,7 @@ export default function AdminDashboardPage() {
       client: "New ISV Client",
       title: "Generated $3.5M in Cloud Marketplace Pipeline",
       badge: "AWS Co-Sell Acceleration",
-      logo: "/aws-logo.png",
+      logo: "/media/logos/cloud/aws.svg",
       situation: "Initial situation and challenges...",
       challenge: "Key roadblocks in marketplace operations...",
       solution: "Hands-on operator execution...",
@@ -1853,7 +1848,7 @@ export default function AdminDashboardPage() {
       }),
       location: "Austin, TX",
       summary: "Official announcement details and syndicate links...",
-      image: "/news-default.jpg",
+      image: "/media/defaults/resource-cover.jpg",
       url: "https://linkedin.com/company/saasnova",
     };
     setNews((prev) => [newNews, ...prev]);
@@ -2706,7 +2701,7 @@ export default function AdminDashboardPage() {
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="relative shrink-0">
             <Image
-              src="/images/jen-dp.jpg"
+              src="/media/headshots/jen-dawson-avatar-full.jpg"
               alt={operatorName}
               width={34}
               height={34}

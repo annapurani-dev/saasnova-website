@@ -719,7 +719,7 @@ export default function AdminCareersPageEditor({
                 {bottomCtaSection.imageUrl || heroImageUrl ? (
                   /* eslint-disable-next-line @next/next/no-img-element */
                   <img
-                    src={bottomCtaSection.imageUrl || heroImageUrl || "/jen-dp.jpg"}
+                    src={bottomCtaSection.imageUrl || heroImageUrl || "/media/headshots/jen-dawson-avatar-full.jpg"}
                     alt="Author Avatar"
                     className="w-full h-full object-cover"
                   />

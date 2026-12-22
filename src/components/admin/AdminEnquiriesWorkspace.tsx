@@ -1405,7 +1405,7 @@ export default function AdminEnquiriesWorkspace({
                         type="text"
                         value={draftAssignedTo}
                         onChange={(e) => setDraftAssignedTo(e.target.value)}
-                        placeholder="e.g. Jen Dawson"
+                        placeholder="Enter operator name"
                         className="flex-1 h-9 rounded-lg border border-slate-200 px-3 text-slate-800 focus:border-[#008BF8] focus:outline-hidden"
                       />
                       <button

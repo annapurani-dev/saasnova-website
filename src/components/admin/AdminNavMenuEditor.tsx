@@ -134,7 +134,7 @@ export default function AdminNavMenuEditor({
                 type="text"
                 value={link.href}
                 onChange={(e) => updateLink(idx, { href: e.target.value })}
-                placeholder="/path"
+                placeholder="Enter page route"
                 className={`${inputClass} flex-1 min-w-[140px] font-mono`}
               />
               <div className="flex items-center gap-1 shrink-0">
@@ -189,7 +189,7 @@ export default function AdminNavMenuEditor({
                       type="text"
                       value={child.href}
                       onChange={(e) => updateChild(idx, childIdx, { href: e.target.value })}
-                      placeholder="/path"
+                      placeholder="Enter page route"
                       className={`${inputClass} font-mono`}
                     />
                     <button

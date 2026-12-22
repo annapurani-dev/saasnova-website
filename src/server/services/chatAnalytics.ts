@@ -9,6 +9,7 @@ import type {
   TopicStatItem,
   UsageSeriesPoint,
 } from "@/types/admin";
+import { isHighIntent } from "@/lib/chatOutcomes";
 
 const STOP_WORDS = new Set([
   "the", "and", "for", "with", "that", "this", "from", "have", "what", "when",
@@ -252,7 +253,7 @@ export function computeChatAnalytics(
   let maxDate: Date | null = null;
 
   for (const session of sessions) {
-    const isConverted = Boolean(session.leadCaptured || session.calendlyTriggered);
+    const isConverted = isHighIntent(session);
     if (session.leadCaptured) leadCaptureCount++;
     if (session.calendlyTriggered) calendlyCount++;
     if (isConverted) convertedSessions++;

@@ -64,9 +64,9 @@ export function resolveFooterConfig(footerConfig?: GlobalFooterConfig) {
     footerConfig?.cloudLogos && footerConfig.cloudLogos.length > 0
       ? footerConfig.cloudLogos
       : [
-          { name: "Amazon Web Services (AWS)", src: "/aws-logo.png" },
-          { name: "Microsoft Azure", src: "/azure-logo.png" },
-          { name: "Google Cloud Platform (GCP)", src: "/gcp-logo.png" },
+          { name: "Amazon Web Services (AWS)", src: "/media/logos/cloud/aws.svg" },
+          { name: "Microsoft Azure", src: "/media/logos/cloud/microsoft-azure.svg" },
+          { name: "Google Cloud Platform (GCP)", src: "/media/logos/cloud/google-cloud.svg" },
         ];
 
   return {
@@ -183,9 +183,9 @@ export default function Footer({ footerConfig }: FooterProps) {
                 {(footerConfig?.cloudLogos && footerConfig.cloudLogos.length > 0
                   ? footerConfig.cloudLogos
                   : [
-                      { name: "Amazon Web Services (AWS)", src: "/aws-logo.png" },
-                      { name: "Microsoft Azure", src: "/azure-logo.png" },
-                      { name: "Google Cloud Platform (GCP)", src: "/gcp-logo.png" },
+                      { name: "Amazon Web Services (AWS)", src: "/media/logos/cloud/aws.svg" },
+                      { name: "Microsoft Azure", src: "/media/logos/cloud/microsoft-azure.svg" },
+                      { name: "Google Cloud Platform (GCP)", src: "/media/logos/cloud/google-cloud.svg" },
                     ]
                 ).map((logo, idx) => (
                   <span
@@ -196,10 +196,10 @@ export default function Footer({ footerConfig }: FooterProps) {
                     <Image
                       src={logo.src}
                       alt={logo.name}
-                      width={logo.src === "/aws-logo.png" ? 38 : 26}
-                      height={logo.src === "/aws-logo.png" ? 24 : 26}
+                      width={logo.src === "/media/logos/cloud/aws.svg" ? 38 : 26}
+                      height={logo.src === "/media/logos/cloud/aws.svg" ? 24 : 26}
                       className={
-                        logo.src === "/aws-logo.png"
+                        logo.src === "/media/logos/cloud/aws.svg"
                           ? "h-5 sm:h-6 w-auto object-contain brightness-0 invert"
                           : "h-5 sm:h-5.5 w-auto object-contain"
                       }

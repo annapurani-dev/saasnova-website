@@ -1,6 +1,8 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { GoogleAnalytics } from "@next/third-parties/google";
+import AnalyticsEvents from "@/components/AnalyticsEvents";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import FooterMobile from "@/components/mobile/FooterMobile";
@@ -12,6 +14,8 @@ import type {
   GlobalFooterConfig,
   GlobalHeaderConfig,
 } from "@/types/admin";
+
+const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 
 interface PublicSiteShellProps {
   children: React.ReactNode;
@@ -45,6 +49,12 @@ export default function PublicSiteShell({
       <FooterMobile footerConfig={footerConfig} />
       <Footer footerConfig={footerConfig} />
       <ChatbotWidget pageUri={pathname || "/"} />
+      {GA_MEASUREMENT_ID && (
+        <>
+          <GoogleAnalytics gaId={GA_MEASUREMENT_ID} />
+          <AnalyticsEvents />
+        </>
+      )}
     </>
   );
 }

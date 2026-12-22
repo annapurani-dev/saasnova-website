@@ -822,7 +822,7 @@ export default function AdminMediaVaultView({
                     type="text"
                     value={formSrc}
                     onChange={(e) => setFormSrc(e.target.value)}
-                    placeholder="/uploads/media/... or https://..."
+                    placeholder="Enter file path or image URL"
                     className="w-full h-9 px-3 rounded-lg border border-slate-200 focus:border-[#008BF8] focus:outline-none text-xs font-mono text-slate-800"
                   />
                 )}
@@ -888,7 +888,7 @@ export default function AdminMediaVaultView({
                     type="text"
                     value={formName}
                     onChange={(e) => setFormName(e.target.value)}
-                    placeholder="e.g. AWS Partner Competency Badge"
+                    placeholder="Enter asset name"
                     className="w-full h-9 px-3 rounded-lg border border-slate-200 focus:border-[#008BF8] focus:outline-none text-xs text-slate-800"
                     required
                   />

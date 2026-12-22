@@ -115,9 +115,9 @@ export interface SolutionDetailSectionProps {
 }
 
 const CLOUD_LOGO_META = {
-  aws: { src: "/aws-logo.png", alt: "AWS", title: "Amazon Web Services (AWS)" },
-  azure: { src: "/azure-logo.png", alt: "Azure", title: "Microsoft Azure" },
-  gcp: { src: "/gcp-logo.png", alt: "GCP", title: "Google Cloud Platform (GCP)" },
+  aws: { src: "/media/logos/cloud/aws.svg", alt: "AWS", title: "Amazon Web Services (AWS)" },
+  azure: { src: "/media/logos/cloud/microsoft-azure.svg", alt: "Azure", title: "Microsoft Azure" },
+  gcp: { src: "/media/logos/cloud/google-cloud.svg", alt: "GCP", title: "Google Cloud Platform (GCP)" },
 } as const;
 
 export default function SolutionDetailSection({

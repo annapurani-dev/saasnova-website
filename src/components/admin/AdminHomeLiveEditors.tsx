@@ -752,7 +752,7 @@ export function HomeTestimonialsEditor({
         id: `brand-${Date.now().toString().slice(-4)}`,
         company: "New Client Company",
         shortName: "Client",
-        logoSrc: "/aws-logo.png",
+        logoSrc: "/media/logos/cloud/aws.svg",
         testimonials: [
           {
             name: "Executive Name",

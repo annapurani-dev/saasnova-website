@@ -305,7 +305,7 @@ export default function ContactInquiryForm() {
                 onChange={handleChange}
                 placeholder={
                   isHyperscalerMode
-                    ? "alias@amazon.com, microsoft.com, etc."
+                    ? "Enter your corporate email address"
                     : "Enter your work email address"
                 }
                 style={{ boxShadow: "inset 0 1px 2px rgba(15, 23, 42, 0.06), 0 2px 0 #cbd5e1" }}
@@ -325,7 +325,7 @@ export default function ContactInquiryForm() {
                 onChange={handleChange}
                 placeholder={
                   isHyperscalerMode
-                    ? "e.g. AWS, Microsoft, Google Cloud"
+                    ? "Enter your cloud organization"
                     : "Enter your company name"
                 }
                 style={{ boxShadow: "inset 0 1px 2px rgba(15, 23, 42, 0.06), 0 2px 0 #cbd5e1" }}
@@ -447,7 +447,7 @@ export default function ContactInquiryForm() {
                     name="jobTitle"
                     value={formData.jobTitle}
                     onChange={handleChange}
-                    placeholder="e.g. Partner Development Manager"
+                    placeholder="Enter your job title"
                     style={{ boxShadow: "inset 0 1px 2px rgba(15, 23, 42, 0.06), 0 2px 0 #cbd5e1" }}
                     className="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50/60 hover:bg-white focus:bg-white text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-hidden focus:border-[#008BF8] focus:ring-2 focus:ring-[#008BF8]/15 transition-all"
                   />
@@ -463,7 +463,7 @@ export default function ContactInquiryForm() {
                     name="division"
                     value={formData.division}
                     onChange={handleChange}
-                    placeholder="e.g. ISV Accelerate / Seattle, WA"
+                    placeholder="Enter your division and office location"
                     style={{ boxShadow: "inset 0 1px 2px rgba(15, 23, 42, 0.06), 0 2px 0 #cbd5e1" }}
                     className="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50/60 hover:bg-white focus:bg-white text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-hidden focus:border-[#008BF8] focus:ring-2 focus:ring-[#008BF8]/15 transition-all"
                   />

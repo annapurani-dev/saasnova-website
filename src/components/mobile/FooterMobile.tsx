@@ -62,10 +62,10 @@ export default function FooterMobile({ footerConfig }: { footerConfig?: GlobalFo
                   <Image
                     src={logo.src}
                     alt={logo.name}
-                    width={logo.src === "/aws-logo.png" ? 38 : 26}
-                    height={logo.src === "/aws-logo.png" ? 24 : 26}
+                    width={logo.src === "/media/logos/cloud/aws.svg" ? 38 : 26}
+                    height={logo.src === "/media/logos/cloud/aws.svg" ? 24 : 26}
                     className={
-                      logo.src === "/aws-logo.png"
+                      logo.src === "/media/logos/cloud/aws.svg"
                         ? "h-5 w-auto object-contain brightness-0 invert"
                         : "h-[18px] w-auto object-contain"
                     }

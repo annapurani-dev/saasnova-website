@@ -6,14 +6,15 @@ import Link from "next/link";
 import { ArrowRight, Calendar, Play, X } from "lucide-react";
 import type { WebsitePageContent } from "@/types/admin";
 import { briefingEmbedUrl } from "@/lib/youtube";
+import { trackEvent } from "@/lib/trackEvent";
 
 const CALENDLY =
   "https://calendly.com/jen-saasnova/founder-strategy-session-scale-your-gtm-via-aws";
 
 const DEFAULT_CLOUD_LOGOS = [
-  { id: "aws", label: "AWS Marketplace", logo: "/aws-logo.png" },
-  { id: "azure", label: "Microsoft Azure", logo: "/azure-logo.png" },
-  { id: "gcp", label: "Google Cloud", logo: "/gcp-logo.png" },
+  { id: "aws", label: "AWS Marketplace", logo: "/media/logos/cloud/aws.svg" },
+  { id: "azure", label: "Microsoft Azure", logo: "/media/logos/cloud/microsoft-azure.svg" },
+  { id: "gcp", label: "Google Cloud", logo: "/media/logos/cloud/google-cloud.svg" },
 ];
 
 export interface HeroCloudLogo {
@@ -44,7 +45,7 @@ export default function HomeHeroMobile({
       ? cloudLogos.map((item, idx) => ({
           id: item.id || `cloud-${idx}`,
           label: item.label || item.name || "Cloud Partner",
-          logo: item.logo || item.src || "/aws-logo.png",
+          logo: item.logo || item.src || "/media/logos/cloud/aws.svg",
         }))
       : DEFAULT_CLOUD_LOGOS;
 
@@ -59,6 +60,7 @@ export default function HomeHeroMobile({
   const openVideo = useCallback(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
+    trackEvent("video_play", { video_title: "Executive briefing" });
     setIsPlaying(true);
     if (!dialog.open) {
       dialog.showModal();

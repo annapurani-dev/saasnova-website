@@ -8,6 +8,11 @@
  *   node --env-file=.env --import tsx scripts/manage-admins.ts reset <email>
  *     Sets a new random password for one account.
  *
+ *   node --env-file=.env --import tsx scripts/manage-admins.ts ensure '<password>'
+ *     Creates any account in ADMINS that does not exist yet with this temporary
+ *     password (changed on first sign-in). Existing accounts keep their password;
+ *     only their name and role are updated to match ADMINS.
+ *
  *   node --env-file=.env --import tsx scripts/manage-admins.ts set-default '<password>'
  *     Gives every admin the same temporary password. Each person must choose
  *     their own password the first time they sign in.
@@ -28,7 +33,12 @@ const ADMINS = [
   {
     email: (process.env.KRISHNA_ADMIN_EMAIL || "krishna@saasnova.ai").toLowerCase(),
     fullName: "Krishna",
-    role: "editor" as const,
+    role: "superadmin" as const,
+  },
+  {
+    email: (process.env.DEV_ADMIN_EMAIL || "dev@saasnova.ai").toLowerCase(),
+    fullName: "SaaSNova Dev",
+    role: "superadmin" as const,
   },
 ];
 
@@ -117,7 +127,7 @@ async function reset(email: string) {
   );
 }
 
-async function setDefault(password: string) {
+function assertTemporaryPassword(password: string) {
   if (
     password.length < 12 ||
     !/[a-z]/.test(password) ||
@@ -126,6 +136,41 @@ async function setDefault(password: string) {
   ) {
     throw new Error("Temporary password needs 12+ characters with upper and lower case letters and a number.");
   }
+}
+
+async function ensure(password: string) {
+  assertTemporaryPassword(password);
+  const passwordHash = await bcrypt.hash(password, 12);
+  for (const admin of ADMINS) {
+    const existing = await prisma.adminUser.findUnique({ where: { email: admin.email } });
+    if (existing) {
+      if (existing.role !== admin.role || existing.fullName !== admin.fullName) {
+        await prisma.adminUser.update({
+          where: { email: admin.email },
+          data: { role: admin.role, fullName: admin.fullName },
+        });
+        console.log(`Updated ${admin.email} to ${admin.role}; password unchanged.`);
+      } else {
+        console.log(`Exists, left unchanged: ${admin.email}`);
+      }
+      continue;
+    }
+    await prisma.adminUser.create({
+      data: {
+        email: admin.email,
+        fullName: admin.fullName,
+        role: admin.role,
+        passwordHash,
+        passwordChangedAt: new Date(),
+        mustChangePassword: true,
+      },
+    });
+    console.log(`Created ${admin.email} (${admin.role}); must choose a new password on first sign-in.`);
+  }
+}
+
+async function setDefault(password: string) {
+  assertTemporaryPassword(password);
   const passwordHash = await bcrypt.hash(password, 12);
   const result = await prisma.adminUser.updateMany({
     data: {
@@ -147,8 +192,9 @@ async function main() {
   const [command, arg] = process.argv.slice(2);
   if (command === "sync") return sync();
   if (command === "reset" && arg) return reset(arg);
+  if (command === "ensure" && arg) return ensure(arg);
   if (command === "set-default" && arg) return setDefault(arg);
-  console.log("Usage: manage-admins.ts sync | reset <email> | set-default <password>");
+  console.log("Usage: manage-admins.ts sync | reset <email> | ensure <password> | set-default <password>");
   process.exitCode = 1;
 }
 

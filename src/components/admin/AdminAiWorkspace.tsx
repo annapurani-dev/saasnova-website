@@ -846,7 +846,7 @@ export default function AdminAiWorkspace({
                     type="text"
                     value={knowledgeTitle}
                     onChange={(e) => onChangeKnowledgeTitle(e.target.value)}
-                    placeholder="e.g. Q1 GTM Pricing & SLA FAQ"
+                    placeholder="Enter document title"
                     className="w-full h-9 px-3 rounded-lg border border-slate-200 focus:border-[#008BF8] focus:outline-hidden text-xs text-slate-800"
                     required
                   />

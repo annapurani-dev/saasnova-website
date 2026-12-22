@@ -558,7 +558,7 @@ export default function AdminAnnouncementsManagerView({
                     onChange={(e) =>
                       setModalState({ ...modalState, badge: e.target.value })
                     }
-                    placeholder="e.g. NEW LAUNCH or EVENT"
+                    placeholder="Enter badge label"
                     className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden text-slate-900"
                   />
                 </div>
@@ -573,7 +573,7 @@ export default function AdminAnnouncementsManagerView({
                     onChange={(e) =>
                       setModalState({ ...modalState, linkText: e.target.value })
                     }
-                    placeholder="e.g. View Bundle or Register"
+                    placeholder="Enter button label"
                     className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden text-slate-900"
                   />
                 </div>
@@ -589,7 +589,7 @@ export default function AdminAnnouncementsManagerView({
                   onChange={(e) =>
                     setModalState({ ...modalState, text: e.target.value })
                   }
-                  placeholder="e.g. SaaSNova × SaaSiFy: First AWS Partner Starter Bundle."
+                  placeholder="Enter announcement message"
                   className="w-full px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden text-slate-900"
                 />
               </div>
@@ -604,7 +604,7 @@ export default function AdminAnnouncementsManagerView({
                   onChange={(e) =>
                     setModalState({ ...modalState, linkUrl: e.target.value })
                   }
-                  placeholder="e.g. https://calendly.com/... or /solutions/storefront"
+                  placeholder="Enter a page route or full URL"
                   className="w-full px-3.5 py-2 text-xs sm:text-sm font-mono rounded-xl border border-slate-200 bg-white focus:border-[#008BF8] focus:outline-hidden text-slate-900"
                 />
               </div>

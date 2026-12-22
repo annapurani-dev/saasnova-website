@@ -59,7 +59,7 @@ const HYPERSCALER_SME_CARDS = [
     tag: "AMAZONIANS & SMEs",
     tagColor: "bg-amber-50 text-[#C87000] border-amber-200/80",
     borderTopColor: "border-t-[3px] border-t-[#FF9900]",
-    logo: "/aws-logo.png",
+    logo: "/media/logos/cloud/aws.svg",
     briefDesc: "AWS Leaders & SMEs (L5+) and Partner-aligned Amazonians.",
     description:
       "AWS Leaders & SMEs (L5+) and Partner-aligned Amazonians. Register for speaking opportunities, co-sell enablement sessions, ISV advisory panels, and AWS ecosystem events.",
@@ -78,7 +78,7 @@ const HYPERSCALER_SME_CARDS = [
     tag: "MICROSOFT FIELD & SMEs",
     tagColor: "bg-blue-50 text-[#0055A0] border-blue-200/80",
     borderTopColor: "border-t-[3px] border-t-[#0078D4]",
-    logo: "/azure-logo.png",
+    logo: "/media/logos/cloud/microsoft-azure.svg",
     briefDesc: "Microsoft field leaders and Azure enterprise SMEs.",
     description:
       "Microsoft field leaders and Azure SMEs. Register for co-sell enablement, ISV activation workshops, Marketplace GTM sessions, and Microsoft ecosystem networking events.",
@@ -97,7 +97,7 @@ const HYPERSCALER_SME_CARDS = [
     tag: "GOOGLE CLOUD FIELD",
     tagColor: "bg-emerald-50 text-[#1A5CB8] border-emerald-200/80",
     borderTopColor: "border-t-[3px] border-t-[#4285F4]",
-    logo: "/gcp-logo.png",
+    logo: "/media/logos/cloud/google-cloud.svg",
     briefDesc: "Google Cloud field leaders and Partner Advantage SMEs.",
     description:
       "Google Cloud field leaders and GCP SMEs. Register for Partner Advantage GTM sessions, ISV advisory events, co-sell workshops, and Google Cloud ecosystem networking.",
@@ -202,7 +202,7 @@ const ALLIANCE_MOTIONS = [
     title: "Listing & Metering",
     subtitle: "Turnkey billing APIs, meter webhooks, and automated listing infrastructure",
     partnerName: "SaaSify",
-    logo: "/images/saasify-logo.png",
+    logo: "/media/logos/alliances/saasify.png",
   },
   {
     key: "workspan",
@@ -210,7 +210,7 @@ const ALLIANCE_MOTIONS = [
     title: "Co-Sell Pipeline Sync",
     subtitle: "Real-time alignment across AWS ACE, Microsoft Partner Center, and CRM deal desks",
     partnerName: "WorkSpan",
-    logo: "/workspan.svg",
+    logo: "/media/logos/alliances/workspan.svg",
   },
   {
     key: "pronix",
@@ -218,7 +218,7 @@ const ALLIANCE_MOTIONS = [
     title: "Enterprise Cloud Engineering",
     subtitle: "500+ specialized cloud architects on demand for enterprise workload migration",
     partnerName: "Pronix",
-    logo: "/pronix.svg",
+    logo: "/media/logos/alliances/pronix.png",
   },
   {
     key: "carahsoft",
@@ -226,7 +226,7 @@ const ALLIANCE_MOTIONS = [
     title: "Federal & SLED Contracts",
     subtitle: "Pre-competed government procurement vehicles including NASA SEWP V & GSA Schedule 70",
     partnerName: "Carahsoft",
-    logo: "/carahsoft.svg",
+    logo: "/media/logos/alliances/carahsoft.svg",
   },
 ];
 

@@ -38,7 +38,7 @@ export const FULL_BLOG_ARTICLES: FullBlogArticle[] = [
     "author": {
       "name": "Jen Dawson",
       "role": "Founder & Cloud GTM Architect",
-      "avatar": "/images/jen-dp.jpg"
+      "avatar": "/media/headshots/jen-dawson-avatar-full.jpg"
     },
     "image": "/images/blogs/Blog 4 PRM.png",
     "summary": "Visibility is the new currency inside AWS. By July 31, 2026, AWS will measure partner impact through PRM. Learn the execution fixes to maintain eligibility.",
@@ -83,7 +83,7 @@ export const FULL_BLOG_ARTICLES: FullBlogArticle[] = [
     "author": {
       "name": "Jen Dawson",
       "role": "Founder & Cloud GTM Architect",
-      "avatar": "/images/jen-dp.jpg"
+      "avatar": "/media/headshots/jen-dawson-avatar-full.jpg"
     },
     "image": "/images/saasnova-hydrolix-blog-cover-image-All-the-data-None-of-the-drag.png",
     "summary": "Skip the procurement wait and buy Hydrolix on the AWS Marketplace through your existing AWS account and committed spend.",
@@ -123,7 +123,7 @@ export const FULL_BLOG_ARTICLES: FullBlogArticle[] = [
     "author": {
       "name": "Jen Dawson",
       "role": "Founder & Cloud GTM Architect",
-      "avatar": "/images/jen-dp.jpg"
+      "avatar": "/media/headshots/jen-dawson-avatar-full.jpg"
     },
     "image": "/images/blogs/cloud-marketplace-listing.png",
     "summary": "Listed on AWS, Azure, or GCP with zero co-sell pipeline? Learn the 3 execution gaps keeping ISVs silent.",
@@ -167,7 +167,7 @@ export const FULL_BLOG_ARTICLES: FullBlogArticle[] = [
     "author": {
       "name": "Jen Dawson",
       "role": "Founder & Cloud GTM Architect",
-      "avatar": "/images/jen-dp.jpg"
+      "avatar": "/media/headshots/jen-dawson-avatar-full.jpg"
     },
     "image": "/images/blogs/Blog kr.png",
     "summary": "Six months after launch, most SaaS companies have the same AWS Marketplace result: zero pipeline. Here's why.",

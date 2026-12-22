@@ -396,6 +396,7 @@ export interface ChatSessionItem {
   leadCaptured: boolean;
   leadEmail?: string;
   calendlyTriggered: boolean;
+  bookedCall?: boolean;
   supportTicketRef?: string;
   visitorLocation?: string;
   reviewStatus?: ChatSessionReviewStatus;
