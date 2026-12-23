@@ -16,6 +16,9 @@ import {
 } from "lucide-react";
 import SiteBackdrop from "@/components/SiteBackdrop";
 
+/** Reset codes are sent by email, so the links stay hidden until email sending is set up. */
+const SHOW_PASSWORD_RESET: boolean = false;
+
 type AuthMode = "login" | "forgot" | "reset" | "change";
 
 interface AdminLoginViewProps {
@@ -322,13 +325,15 @@ export default function AdminLoginView({ onLoginSuccess }: AdminLoginViewProps) 
                   <label className="block text-[11px] font-bold tracking-wider uppercase text-slate-500">
                     Password
                   </label>
-                  <button
-                    type="button"
-                    onClick={() => setMode("forgot")}
-                    className="text-[11px] font-bold tracking-wider uppercase text-[#008BF8] hover:text-[#0077D6] hover:underline cursor-pointer"
-                  >
-                    Forgot?
-                  </button>
+                  {SHOW_PASSWORD_RESET && (
+                    <button
+                      type="button"
+                      onClick={() => setMode("forgot")}
+                      className="text-[11px] font-bold tracking-wider uppercase text-[#008BF8] hover:text-[#0077D6] hover:underline cursor-pointer"
+                    >
+                      Forgot?
+                    </button>
+                  )}
                 </div>
                 <div className="relative flex items-center">
                   <div className="absolute left-3.5 pointer-events-none text-slate-400">
@@ -369,13 +374,15 @@ export default function AdminLoginView({ onLoginSuccess }: AdminLoginViewProps) 
                   <span className="text-xs text-slate-600 font-medium">Remember me</span>
                 </label>
 
-                <button
-                  type="button"
-                  onClick={() => setMode("reset")}
-                  className="text-xs text-slate-500 hover:text-[#008BF8] hover:underline transition-colors cursor-pointer"
-                >
-                  Reset password
-                </button>
+                {SHOW_PASSWORD_RESET && (
+                  <button
+                    type="button"
+                    onClick={() => setMode("reset")}
+                    className="text-xs text-slate-500 hover:text-[#008BF8] hover:underline transition-colors cursor-pointer"
+                  >
+                    Reset password
+                  </button>
+                )}
               </div>
 
               {/* Submit Button */}

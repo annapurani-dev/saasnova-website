@@ -68,7 +68,7 @@ export async function POST(request: Request) {
       }).catch(() => {});
 
       return NextResponse.json(
-        { error: "This account is temporarily locked after too many failed attempts. Try again in 15 minutes or reset your password." },
+        { error: "This account is temporarily locked after too many failed attempts. Try again in 15 minutes." },
         { status: 423 }
       );
     }
