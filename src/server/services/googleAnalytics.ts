@@ -38,9 +38,14 @@ export function readServiceAccount(): ServiceAccountCredentials | null {
   return null;
 }
 
-export function hasServiceAccount(): boolean {
+/** Keyless login: path to a Workload Identity Federation config file, which only works on the AWS server. */
+function hasCredentialConfigFile(): boolean {
+  return Boolean(process.env.GOOGLE_APPLICATION_CREDENTIALS?.trim());
+}
+
+export function hasGoogleCredentials(): boolean {
   try {
-    return readServiceAccount() !== null;
+    return readServiceAccount() !== null || hasCredentialConfigFile();
   } catch {
     return false;
   }
@@ -51,7 +56,7 @@ export function getGoogleAnalyticsStatus(): GoogleAnalyticsStatus {
   const propertyId = process.env.GA4_PROPERTY_ID?.trim() || null;
   return {
     trackingConfigured: Boolean(measurementId),
-    reportingConfigured: Boolean(propertyId && hasServiceAccount()),
+    reportingConfigured: Boolean(propertyId && hasGoogleCredentials()),
     measurementId,
     propertyId,
   };
@@ -60,10 +65,11 @@ export function getGoogleAnalyticsStatus(): GoogleAnalyticsStatus {
 function getClient(): BetaAnalyticsDataClient {
   if (cachedClient) return cachedClient;
   const credentials = readServiceAccount();
-  if (!credentials) {
-    throw new Error("Google Analytics service account credentials are not configured.");
+  if (!credentials && !hasCredentialConfigFile()) {
+    throw new Error("Google Analytics credentials are not configured.");
   }
-  cachedClient = new BetaAnalyticsDataClient({ credentials });
+  // Without explicit credentials the client reads GOOGLE_APPLICATION_CREDENTIALS itself.
+  cachedClient = credentials ? new BetaAnalyticsDataClient({ credentials }) : new BetaAnalyticsDataClient();
   return cachedClient;
 }
 

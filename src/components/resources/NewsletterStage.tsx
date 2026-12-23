@@ -2,11 +2,13 @@
 
 import React, { useState } from "react";
 import { Mail, CheckCircle2, ShieldCheck, Sparkles, Send } from "lucide-react";
+import { submitForm } from "@/lib/submitForm";
 import { NEWSLETTER_PILLARS } from "./resourcesData";
 
 export default function NewsletterStage() {
   const [email, setEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -14,16 +16,13 @@ export default function NewsletterStage() {
     if (!email) return;
     setIsSubmitting(true);
     try {
-      const res = await fetch("/api/subscribers", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      const failure = await submitForm("/api/subscribers", {
           email,
           sourcePage: "Resources Newsletter",
           pageUri: typeof window !== "undefined" ? window.location.href : undefined,
-        }),
-      });
-      if (res.ok) {
+        });
+      setError(failure);
+      if (!failure) {
         setIsSubmitted(true);
         setEmail("");
       }
@@ -83,6 +82,7 @@ export default function NewsletterStage() {
                   {isSubmitting ? "Subscribing..." : "Subscribe Free"}
                 </button>
               </div>
+              {error && <p role="alert" className="text-xs font-semibold text-rose-300">{error}</p>}
               <p className="text-[11px] text-slate-400">
                 No spam. Unsubscribe anytime.
               </p>

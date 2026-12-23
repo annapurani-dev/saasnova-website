@@ -3,10 +3,11 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { CheckCircle2, Send, Cloud } from "lucide-react";
+import { submitForm } from "@/lib/submitForm";
 
 type InquiryType = "service" | "partnership";
 
-const TARGET_CLOUDS = ["AWS", "Azure", "Google Cloud (GCP)", "Multiple Hyperscalers"] as const;
+const TARGET_CLOUDS = ["AWS", "Azure", "GCP", "Multiple"] as const;
 
 const MARKETPLACE_STATUSES = [
   "Listed on Multiple Clouds",
@@ -55,6 +56,7 @@ export default function ContactInquiryForm() {
   const [selectedClouds, setSelectedClouds] = useState<string[]>(["AWS"]);
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const [formData, setFormData] = useState({
     firstName: "",
@@ -134,10 +136,7 @@ export default function ContactInquiryForm() {
     setLoading(true);
 
     try {
-      const res = await fetch("/api/leads", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      const failure = await submitForm("/api/leads", {
           firstName: formData.firstName,
           lastName: formData.lastName,
           email: formData.email,
@@ -159,9 +158,9 @@ export default function ContactInquiryForm() {
           officeLocation: formData.officeLocation,
           message: formData.message,
           pageUri: typeof window !== "undefined" ? window.location.href : undefined,
-        }),
-      });
-      if (res.ok) {
+        });
+      setError(failure);
+      if (!failure) {
         setSubmitted(true);
       }
     } finally {
@@ -563,6 +562,12 @@ export default function ContactInquiryForm() {
               className="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50/60 hover:bg-white focus:bg-white text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-hidden focus:border-[#008BF8] focus:ring-2 focus:ring-[#008BF8]/15 transition-all resize-none"
             />
           </div>
+
+          {error && (
+            <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+              {error}
+            </p>
+          )}
 
           <div className="pt-2">
             <button

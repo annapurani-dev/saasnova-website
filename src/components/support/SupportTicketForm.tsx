@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CheckCircle2, Send } from "lucide-react";
+import { submitForm } from "@/lib/submitForm";
 
 const SUPPORT_CATEGORIES = [
   "Partner Development (PDM) & Co-Sell",
@@ -22,6 +23,7 @@ export default function SupportTicketForm() {
   });
 
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
   const handleChange = (
@@ -38,10 +40,7 @@ export default function SupportTicketForm() {
     setLoading(true);
 
     try {
-      const res = await fetch("/api/support", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      const failure = await submitForm("/api/support", {
           firstName: formData.firstName,
           lastName: formData.lastName,
           email: formData.email,
@@ -53,10 +52,10 @@ export default function SupportTicketForm() {
             typeof window !== "undefined"
               ? window.location.href
               : "https://www.saasnova.ai/support",
-        }),
-      });
+        });
+      setError(failure);
 
-      if (res.ok) {
+      if (!failure) {
         setSubmitted(true);
       }
     } finally {
@@ -203,6 +202,12 @@ export default function SupportTicketForm() {
               className="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50/60 hover:bg-white focus:bg-white text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-hidden focus:border-[#008BF8] focus:ring-2 focus:ring-[#008BF8]/15 transition-all"
             />
           </div>
+
+          {error && (
+            <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+              {error}
+            </p>
+          )}
 
           <div className="pt-2">
             <button

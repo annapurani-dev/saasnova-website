@@ -18,7 +18,7 @@ import {
 import { PartnerDossier } from "./partnersData";
 
 const CALENDLY_URL =
-  "https://calendly.com/jen-saasnova/founder-strategy-session-scale-your-gtm-via-aws?month=2026-03";
+  "https://calendly.com/jen-saasnova/founder-strategy-session-scale-your-gtm-via-aws";
 
 interface AllianceEmbeddedDossierProps {
   partner: PartnerDossier;
@@ -313,15 +313,6 @@ export default function AllianceEmbeddedDossier({
               <span className="text-xs font-semibold text-slate-500 italic">
                 {partner.urgentAdvisory.closingNote}
               </span>
-              <Link
-                href={partner.urgentAdvisory.ctaUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold text-white bg-[#008BF8] hover:bg-[#0077D6] shadow-xs transition-colors shrink-0"
-              >
-                <span>{partner.urgentAdvisory.ctaText}</span>
-                <Calendar className="w-3.5 h-3.5" />
-              </Link>
             </div>
           </div>
         )}

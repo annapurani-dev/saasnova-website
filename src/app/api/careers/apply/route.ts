@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { submitToHubSpotForm } from "@/server/services/hubspot";
+import { careerForm } from "@/server/services/hubspotForms";
 import { dispatchEnquiryNotification } from "@/server/services/notifications";
 import { careerApplySchema } from "@/server/validation/schemas";
 
@@ -15,18 +17,16 @@ export async function POST(request: Request) {
     }
 
     const d = parsed.data;
-    let resolvedRoleId: string | null = null;
-    if (d.roleId) {
-      const role = await prisma.careerRole.findFirst({
-        where: { OR: [{ id: d.roleId }, { slug: d.roleId }] },
-        select: { id: true },
-      });
-      resolvedRoleId = role?.id ?? null;
-    }
+    const role = await prisma.careerRole.findFirst({
+      where: d.roleId
+        ? { OR: [{ id: d.roleId }, { slug: d.roleId }] }
+        : { applyOption: d.roleTitle },
+      select: { id: true, code: true },
+    });
 
     const application = await prisma.careerApplication.create({
       data: {
-        roleId: resolvedRoleId,
+        roleId: role?.id ?? null,
         roleTitle: d.roleTitle,
         firstName: d.firstName,
         lastName: d.lastName,
@@ -38,6 +38,13 @@ export async function POST(request: Request) {
         status: "new",
       },
     });
+
+    const hs = await submitToHubSpotForm({
+      ...careerForm({ ...d, roleCode: role?.code ?? null }),
+      pageUri: "https://www.saasnova.ai/careers",
+      pageName: "Careers | SaaSNova",
+    });
+    if (!hs.synced) console.warn(`Career application ${application.id} not sent to HubSpot:`, hs.error);
 
     void dispatchEnquiryNotification({
       kind: "career",

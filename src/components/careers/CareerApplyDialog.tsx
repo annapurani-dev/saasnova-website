@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, CheckCircle2, Send, X } from "lucide-react";
+import { submitForm } from "@/lib/submitForm";
 
 interface CareerApplyDialogProps {
   open: boolean;
@@ -19,6 +20,8 @@ export default function CareerApplyDialog({
 }: CareerApplyDialogProps) {
   const isSheet = variant === "sheet";
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
@@ -35,6 +38,7 @@ export default function CareerApplyDialog({
     if (!dialog) return;
     if (open && !dialog.open) {
       setSubmitted(false);
+      setError(null);
       dialog.showModal();
     } else if (!open && dialog.open) {
       dialog.close();
@@ -57,11 +61,9 @@ export default function CareerApplyDialog({
       return;
     }
 
+    setSubmitting(true);
     try {
-      const res = await fetch("/api/careers/apply", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      const failure = await submitForm("/api/careers/apply", {
           roleTitle: roleValue || "Open Application",
           firstName,
           lastName,
@@ -70,13 +72,13 @@ export default function CareerApplyDialog({
           location,
           whyRole,
           background,
-        }),
-      });
-      if (res.ok) {
+        });
+      setError(failure);
+      if (!failure) {
         setSubmitted(true);
       }
-    } catch {
-      setSubmitted(true);
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -235,15 +237,22 @@ export default function CareerApplyDialog({
               </div>
 
               <div className="space-y-1">
-                <label className={labelClass}>Relevant Deals, Quotas, or Program Milestones</label>
+                <label className={labelClass}>Relevant Deals, Quotas, or Program Milestones *</label>
                 <input
                   type="text"
+                  required
                   value={background}
                   onChange={(e) => setBackground(e.target.value)}
                   placeholder="Enter relevant deals, quotas or program milestones"
                   className={inputClass}
                 />
               </div>
+
+              {error && (
+                <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700">
+                  {error}
+                </p>
+              )}
 
               <div
                 className={
@@ -265,9 +274,10 @@ export default function CareerApplyDialog({
                 </button>
                 <button
                   type="submit"
-                  className={`group inline-flex items-center justify-center gap-1.5 rounded-full px-5 ${isSheet ? "h-[50px] text-sm" : "h-[42px] text-xs sm:text-sm"} font-extrabold text-white cursor-pointer bg-gradient-to-r from-[#FA0F9C] to-[#C8008A] shadow-[0_4px_14px_rgba(250,15,156,0.32)] hover:shadow-[0_6px_20px_rgba(250,15,156,0.45)] hover:-translate-y-0.5 active:scale-[0.98] transition-all`}
+                  disabled={submitting}
+                  className={`group inline-flex items-center justify-center gap-1.5 rounded-full px-5 ${isSheet ? "h-[50px] text-sm" : "h-[42px] text-xs sm:text-sm"} font-extrabold text-white cursor-pointer bg-gradient-to-r from-[#FA0F9C] to-[#C8008A] shadow-[0_4px_14px_rgba(250,15,156,0.32)] hover:shadow-[0_6px_20px_rgba(250,15,156,0.45)] hover:-translate-y-0.5 active:scale-[0.98] transition-all disabled:opacity-70`}
                 >
-                  <span>Review &amp; Submit Application</span>
+                  <span>{submitting ? "Sending…" : "Review & Submit Application"}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>

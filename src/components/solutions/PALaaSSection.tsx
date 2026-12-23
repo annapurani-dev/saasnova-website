@@ -4,7 +4,7 @@ import { Award } from "lucide-react";
 import SolutionDetailSection from "@/components/solutions/SolutionDetailSection";
 
 const CALENDLY =
-  "https://calendly.com/jen-saasnova/founder-strategy-session-scale-your-gtm-via-aws?month=2026-03";
+  "https://calendly.com/jen-saasnova/founder-strategy-session-scale-your-gtm-via-aws";
 
 export default function PALaaSSection() {
   return (

@@ -501,7 +501,7 @@ export default function CaseStudiesStage({
             {/* 5. Footer Actions (Brand Pink Button + Pure White Text) */}
             <div className="pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
               <Link
-                href="https://calendly.com/jen-saasnova/founder-strategy-session-scale-your-gtm-via-aws?month=2026-03"
+                href="https://calendly.com/jen-saasnova/founder-strategy-session-scale-your-gtm-via-aws"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-6 py-3 rounded-full font-bold text-xs !text-white bg-[#FA0F9C] hover:bg-[#E60085] shadow-md transition-all shrink-0 flex items-center gap-2 cursor-pointer"
@@ -545,7 +545,7 @@ export default function CaseStudiesStage({
         </div>
 
         <Link
-          href="https://calendly.com/jen-saasnova/founder-strategy-session-scale-your-gtm-via-aws?month=2026-03"
+          href="https://calendly.com/jen-saasnova/founder-strategy-session-scale-your-gtm-via-aws"
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold text-white bg-gradient-to-r from-[#FA0F9C] to-[#C8008A] shadow-xs hover:shadow-sm active:scale-95 transition-all cursor-pointer shrink-0"

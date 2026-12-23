@@ -34,7 +34,7 @@ import type { WebsitePageContent } from "@/types/admin";
 import { DEFAULT_PARTNERS_PAGE_COPY } from "@/lib/livePageDefaults";
 
 const CALENDLY_URL =
-  "https://calendly.com/jen-saasnova/founder-strategy-session-scale-your-gtm-via-aws?month=2026-03";
+  "https://calendly.com/jen-saasnova/founder-strategy-session-scale-your-gtm-via-aws";
 
 const CLOUD_HASH_IDS = [
   "cloud-hero",

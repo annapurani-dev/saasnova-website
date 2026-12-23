@@ -46,7 +46,7 @@ export function GaSetupCard({ data }: { data: AnalyticsResponse }) {
         {
           done: status.reportingConfigured,
           title: "Dashboard connected to Google Analytics",
-          detail: "Add GA4_PROPERTY_ID and a service account key (GA_SERVICE_ACCOUNT_KEY) with Viewer access to the property.",
+          detail: "Add GA4_PROPERTY_ID, then connect a service account with Viewer access: GOOGLE_APPLICATION_CREDENTIALS (config file on the AWS server) or GA_SERVICE_ACCOUNT_KEY.",
         },
       ]}
     />

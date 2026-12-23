@@ -32,11 +32,11 @@ export const leadCreateSchema = z.object({
   firstName: z.string().trim().min(1, "First name is required."),
   lastName: z.string().trim().min(1, "Last name is required."),
   email: z.string().trim().email("Valid email is required."),
-  company: z.string().trim().optional().default(""),
+  company: z.string().trim().min(1, "Company name is required."),
   inquiryType: z.enum(["lead", "partnership"]).optional().default("lead"),
-  targetCloud: z.string().trim().optional().default("AWS"),
-  marketplaceStatus: z.string().trim().optional().default("Not Yet Listed"),
-  serviceInterest: z.string().trim().optional().default("General Strategy"),
+  targetCloud: z.string().trim().optional().default(""),
+  marketplaceStatus: z.string().trim().optional().default(""),
+  serviceInterest: z.string().trim().optional().default(""),
   partnerOrgType: z.string().trim().optional().default(""),
   partnerEcosystem: z.string().trim().optional().default(""),
   partnerFocus: z.string().trim().optional().default(""),
@@ -45,6 +45,11 @@ export const leadCreateSchema = z.object({
   officeLocation: z.string().trim().optional().default(""),
   message: z.string().trim().min(1, "Message is required."),
   pageUri: z.string().trim().optional(),
+}).superRefine((d, ctx) => {
+  if (d.inquiryType !== "lead") return;
+  if (!d.targetCloud) ctx.addIssue({ code: "custom", path: ["targetCloud"], message: "Target cloud marketplace is required." });
+  if (!d.marketplaceStatus) ctx.addIssue({ code: "custom", path: ["marketplaceStatus"], message: "Current marketplace status is required." });
+  if (!d.serviceInterest) ctx.addIssue({ code: "custom", path: ["serviceInterest"], message: "Primary service of interest is required." });
 });
 
 export const supportCreateSchema = z.object({
@@ -72,13 +77,22 @@ export const partnerCreateSchema = z.object({
   cloudEcosystem: z.string().trim().min(1, "Cloud ecosystem is required."),
   orgType: z.string().trim().min(1, "Organization type is required."),
   focusArea: z.string().trim().min(1, "Focus area is required."),
-  jobTitle: z.string().trim().optional().default(""),
-  division: z.string().trim().optional().default(""),
-  officeLocation: z.string().trim().optional().default(""),
-  referralSource: z.string().trim().optional().default(""),
-  message: z.string().trim().optional().default(""),
+  jobTitle: z.string().trim().min(1, "Job title is required."),
+  division: z.string().trim().min(1, "Division is required."),
+  officeLocation: z.string().trim().min(1, "Primary office location is required."),
+  city: z.string().trim().optional().default(""),
+  state: z.string().trim().optional().default(""),
+  country: z.string().trim().optional().default(""),
+  referralSource: z.string().trim().min(1, "Referral source is required."),
+  message: z.string().trim().min(1, "Message is required."),
   consent: z.boolean().optional().default(false),
   pageUri: z.string().trim().optional(),
+}).superRefine((d, ctx) => {
+  // Only the AWS and Azure forms ask for these.
+  if (d.cloudEcosystem !== "AWS" && d.cloudEcosystem !== "Azure") return;
+  if (!d.city) ctx.addIssue({ code: "custom", path: ["city"], message: "City is required." });
+  if (!d.state) ctx.addIssue({ code: "custom", path: ["state"], message: "State is required." });
+  if (!d.country) ctx.addIssue({ code: "custom", path: ["country"], message: "Country is required." });
 });
 
 export const careerApplySchema = z.object({
@@ -88,9 +102,9 @@ export const careerApplySchema = z.object({
   lastName: z.string().trim().min(1, "Last name is required."),
   email: z.string().trim().email("Valid email is required."),
   linkedinUrl: z.string().trim().url("Valid LinkedIn URL is required."),
-  location: z.string().trim().optional().default(""),
-  whyRole: z.string().trim().optional().default(""),
-  background: z.string().trim().optional().default(""),
+  location: z.string().trim().min(1, "Location is required."),
+  whyRole: z.string().trim().min(1, "Reason for applying is required."),
+  background: z.string().trim().min(1, "Relevant background is required."),
 });
 
 export const leadUpdateSchema = z.object({

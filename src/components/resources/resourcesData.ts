@@ -488,7 +488,7 @@ export const EVENTS: EventItem[] = [
     tag: "Las Vegas · Invitation Only",
     isUpcoming: true,
     image: "/images/rpm-italian-las-vegas.jpg",
-    rsvpUrl: "https://calendly.com/jen-saasnova/founder-strategy-session-scale-your-gtm-via-aws?month=2026-03",
+    rsvpUrl: "https://calendly.com/jen-saasnova/founder-strategy-session-scale-your-gtm-via-aws",
     ctaText: "Request Your Spot",
   },
   {

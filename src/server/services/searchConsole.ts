@@ -1,5 +1,5 @@
-import { JWT } from "google-auth-library";
-import { hasServiceAccount, readServiceAccount } from "@/server/services/googleAnalytics";
+import { GoogleAuth } from "google-auth-library";
+import { hasGoogleCredentials, readServiceAccount } from "@/server/services/googleAnalytics";
 import type { InsightRangeDays, SearchReport, SearchTotals } from "@/types/insights";
 
 interface SearchRow {
@@ -13,23 +13,23 @@ interface SearchRow {
 const DAY_MS = 86_400_000;
 const CACHE_TTL_MS = 30 * 60 * 1000;
 const reportCache = new Map<InsightRangeDays, { expiresAt: number; report: SearchReport }>();
-let cachedClient: JWT | null = null;
+let cachedClient: GoogleAuth | null = null;
 
 export function getSearchConsoleSiteUrl(): string | null {
   return process.env.GSC_SITE_URL?.trim() || null;
 }
 
 export function isSearchConsoleConfigured(): boolean {
-  return Boolean(getSearchConsoleSiteUrl() && hasServiceAccount());
+  return Boolean(getSearchConsoleSiteUrl() && hasGoogleCredentials());
 }
 
-function getClient(): JWT {
+function getClient(): GoogleAuth {
   if (cachedClient) return cachedClient;
+  if (!hasGoogleCredentials()) throw new Error("Google credentials are not configured.");
   const credentials = readServiceAccount();
-  if (!credentials) throw new Error("Service account credentials are not configured.");
-  cachedClient = new JWT({
-    email: credentials.client_email,
-    key: credentials.private_key,
+  // Without explicit credentials GoogleAuth reads GOOGLE_APPLICATION_CREDENTIALS itself.
+  cachedClient = new GoogleAuth({
+    ...(credentials ? { credentials } : {}),
     scopes: ["https://www.googleapis.com/auth/webmasters.readonly"],
   });
   return cachedClient;

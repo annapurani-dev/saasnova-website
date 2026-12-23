@@ -129,7 +129,7 @@ export default function EventsStage({ events, copy }: EventsStageProps) {
                 <Link
                   href={
                     upcomingEvent.rsvpUrl ||
-                    "https://calendly.com/jen-saasnova/founder-strategy-session-scale-your-gtm-via-aws?month=2026-03"
+                    "https://calendly.com/jen-saasnova/founder-strategy-session-scale-your-gtm-via-aws"
                   }
                   target="_blank"
                   rel="noopener noreferrer"

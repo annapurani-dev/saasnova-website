@@ -9,7 +9,7 @@ import { LinkedInLogo, YouTubeLogo } from "@/components/SocialLogos";
 
 export default function FooterMobile({ footerConfig }: { footerConfig?: GlobalFooterConfig }) {
   const f = resolveFooterConfig(footerConfig);
-  const { email, setEmail, subscribed, handleSubscribe } = useFooterSubscribe();
+  const { email, setEmail, subscribed, error, handleSubscribe } = useFooterSubscribe();
 
   return (
     <footer className="lg:hidden relative w-full bg-[#070D1E] overflow-hidden text-slate-300">
@@ -115,6 +115,7 @@ export default function FooterMobile({ footerConfig }: { footerConfig?: GlobalFo
               {subscribed ? <Check className="w-4 h-4" /> : f.newsletterCtaText}
             </button>
           </form>
+          {error && <p role="alert" className="text-[11px] text-rose-300 font-semibold">{error}</p>}
           {subscribed && (
             <p className="text-[11px] text-emerald-400 font-semibold">✓ Subscribed to {f.newsletterTitle}!</p>
           )}

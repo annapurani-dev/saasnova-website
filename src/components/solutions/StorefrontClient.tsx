@@ -33,7 +33,7 @@ import {
 } from "lucide-react";
 
 const CALENDLY =
-  "https://calendly.com/jen-saasnova/founder-strategy-session-scale-your-gtm-via-aws?month=2026-03";
+  "https://calendly.com/jen-saasnova/founder-strategy-session-scale-your-gtm-via-aws";
 const STOREFRONT_LIVE_URL = "https://solutions.storefront.saasnova.ai/";
 
 interface StorefrontLogo {

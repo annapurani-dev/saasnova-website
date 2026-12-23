@@ -30,9 +30,19 @@ const KIND_LABELS: Record<EnquiryNotificationKind, string> = {
   career: "Career Application",
 };
 
-function parseRecipients(): string[] {
+/** Support and career alerts have their own inboxes and fall back to the general enquiry inbox. */
+function parseRecipients(kind?: EnquiryNotificationKind): string[] {
+  const dedicated =
+    kind === "support"
+      ? process.env.SUPPORT_NOTIFY_EMAIL
+      : kind === "career"
+        ? process.env.CAREERS_NOTIFY_EMAIL
+        : undefined;
   const raw =
-    process.env.ENQUIRY_NOTIFY_EMAIL || process.env.ADMIN_ALERT_EMAIL || "";
+    dedicated?.trim() ||
+    process.env.ENQUIRY_NOTIFY_EMAIL ||
+    process.env.ADMIN_ALERT_EMAIL ||
+    "";
   return raw
     .split(",")
     .map((s) => s.trim())
@@ -40,7 +50,9 @@ function parseRecipients(): string[] {
 }
 
 export function getAlertChannelConfigStatus(): AlertChannelConfigStatus {
-  const recipients = parseRecipients();
+  const recipients = [
+    ...new Set([...parseRecipients(), ...parseRecipients("support"), ...parseRecipients("career")]),
+  ];
   const hasResendKey = Boolean(process.env.RESEND_API_KEY?.trim());
   const webhookUrl = process.env.ENQUIRY_WEBHOOK_URL?.trim();
 
@@ -106,7 +118,7 @@ ${escapeHtml(payload.summary)}
 export async function dispatchEnquiryNotification(
   payload: EnquiryAlertPayload
 ): Promise<{ delivered: boolean; channel: "resend" | "webhook" | "provisioned" }> {
-  const recipients = parseRecipients();
+  const recipients = parseRecipients(payload.kind);
   const resendApiKey = process.env.RESEND_API_KEY?.trim();
   const webhookUrl = process.env.ENQUIRY_WEBHOOK_URL?.trim();
   const kindLabel = KIND_LABELS[payload.kind];

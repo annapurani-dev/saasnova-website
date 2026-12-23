@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { leadCreateSchema } from "@/server/validation/schemas";
 import { submitToHubSpotForm } from "@/server/services/hubspot";
+import { partnershipInquiryForm, serviceInquiryForm } from "@/server/services/hubspotForms";
 import { dispatchEnquiryNotification } from "@/server/services/notifications";
 import { serializeLead, serializePartner } from "@/server/services/serializers";
 
@@ -40,15 +41,20 @@ export async function POST(request: Request) {
       });
 
       const hs = await submitToHubSpotForm({
-        formId: process.env.HUBSPOT_PARTNER_FORM_ID || process.env.HUBSPOT_CONTACT_FORM_ID,
-        fields: [
-          { name: "firstname", value: data.firstName },
-          { name: "lastname", value: data.lastName },
-          { name: "email", value: data.email },
-          { name: "company", value: partner.company },
-          { name: "jobtitle", value: data.jobTitle || "" },
-          { name: "message", value: data.message },
-        ],
+        ...partnershipInquiryForm({
+          firstName: data.firstName,
+          lastName: data.lastName,
+          email: data.email,
+          company: partner.company,
+          message: data.message,
+          details: {
+            "Organization type": partner.orgType,
+            Ecosystem: partner.cloudEcosystem,
+            "Focus area": partner.focusArea,
+            "Job title": data.jobTitle,
+            "Division / office": [data.division, data.officeLocation].filter(Boolean).join(", "),
+          },
+        }),
         pageUri,
         pageName: "Partner Inquiry | SaaSNova",
       });
@@ -106,17 +112,7 @@ export async function POST(request: Request) {
     });
 
     const hs = await submitToHubSpotForm({
-      formId: process.env.HUBSPOT_CONTACT_FORM_ID,
-      fields: [
-        { name: "firstname", value: data.firstName },
-        { name: "lastname", value: data.lastName },
-        { name: "email", value: data.email },
-        { name: "company", value: lead.company },
-        { name: "target_cloud", value: lead.targetCloud },
-        { name: "marketplace_status", value: lead.marketplaceStatus },
-        { name: "service_interest", value: lead.serviceInterest },
-        { name: "message", value: data.message },
-      ],
+      ...serviceInquiryForm(lead),
       pageUri,
       pageName: "Contact | SaaSNova",
     });

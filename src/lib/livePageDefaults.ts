@@ -20,7 +20,7 @@ export interface StorefrontPhaseItem {
 }
 
 const DEFAULT_CALENDLY =
-  "https://calendly.com/jen-saasnova/founder-strategy-session-scale-your-gtm-via-aws?month=2026-03";
+  "https://calendly.com/jen-saasnova/founder-strategy-session-scale-your-gtm-via-aws";
 
 export const DEFAULT_STOREFRONT_JOURNEY_HEADLINE =
   "What We Helped Build: Our Storefront Journey";

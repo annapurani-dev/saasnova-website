@@ -8,6 +8,7 @@ import { Check } from "lucide-react";
 import type { GlobalFooterConfig } from "@/types/admin";
 import { DEFAULT_GLOBAL_FOOTER } from "@/lib/adminData";
 import { LinkedInLogo, YouTubeLogo } from "@/components/SocialLogos";
+import { submitForm } from "@/lib/submitForm";
 
 interface FooterProps {
   footerConfig?: GlobalFooterConfig;
@@ -96,22 +97,20 @@ export function useFooterSubscribe() {
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [subscribed, setSubscribed] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleSubscribe = async (e: FormEvent) => {
     e.preventDefault();
     if (!email || submitting) return;
     setSubmitting(true);
     try {
-      const res = await fetch("/api/subscribers", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      const failure = await submitForm("/api/subscribers", {
           email,
           sourcePage: "Footer",
           pageUri: typeof window !== "undefined" ? window.location.href : undefined,
-        }),
-      });
-      if (res.ok) {
+        });
+      setError(failure);
+      if (!failure) {
         setSubscribed(true);
         setTimeout(() => setSubscribed(false), 4000);
         setEmail("");
@@ -121,7 +120,7 @@ export function useFooterSubscribe() {
     }
   };
 
-  return { email, setEmail, subscribed, handleSubscribe };
+  return { email, setEmail, subscribed, error, handleSubscribe };
 }
 
 export default function Footer({ footerConfig }: FooterProps) {
@@ -143,7 +142,7 @@ export default function Footer({ footerConfig }: FooterProps) {
     contactPhone,
     supportEmail,
   } = resolveFooterConfig(footerConfig);
-  const { email, setEmail, subscribed, handleSubscribe } = useFooterSubscribe();
+  const { email, setEmail, subscribed, error, handleSubscribe } = useFooterSubscribe();
 
   return (
     <footer className="hidden lg:block relative w-full bg-[#070D1E] overflow-hidden text-slate-300 rounded-none">
@@ -297,6 +296,9 @@ export default function Footer({ footerConfig }: FooterProps) {
                   {subscribed ? <Check className="w-3.5 h-3.5" /> : newsletterCtaText}
                 </button>
               </form>
+              {error && (
+                <p role="alert" className="text-[10.5px] text-rose-300 font-semibold mt-1">{error}</p>
+              )}
               {subscribed && (
                 <p className="text-[10.5px] text-emerald-400 font-semibold mt-1">
                   ✓ Subscribed to {newsletterTitle}!

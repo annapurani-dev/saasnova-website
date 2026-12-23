@@ -82,8 +82,6 @@ export interface PartnerDossier {
     checklistTitle: string;
     checklistItems: string[];
     closingNote: string;
-    ctaText: string;
-    ctaUrl: string;
   };
 
   fieldEvent?: {
@@ -258,7 +256,7 @@ export const PARTNERS_REGISTRY: Record<string, PartnerDossier> = {
     accentColor: "from-sky-500/20 to-blue-500/10 border-sky-300/40 text-[#008BF8]",
     partnerWebsiteUrl: "https://saasify.ai",
     partnerWebsiteLabel: "Visit SaaSify",
-    primaryCtaUrl: "https://calendly.com/jen-saasnova/founder-strategy-session-scale-your-gtm-via-aws?month=2026-03",
+    primaryCtaUrl: "https://calendly.com/jen-saasnova/founder-strategy-session-scale-your-gtm-via-aws",
     primaryCtaLabel: "Book a 30-min Execution Strategy Session",
     stats: [
       { label: "Execution Model", value: "Parallel GTM" },
@@ -333,9 +331,6 @@ export const PARTNERS_REGISTRY: Record<string, PartnerDossier> = {
         "Avoid the June bottleneck as ISVs rush to comply",
       ],
       closingNote: "The deadline is July 31. The implementation is fast. The cost of missing it isn't.",
-      ctaText: "Book an implementation call today",
-      ctaUrl:
-        "https://calendly.com/jen-saasnova/aws-prm-deadline-july-31-act-now?utm_source=SaaSNova-website&utm_medium=website&utm_campaign=PRM_Webinar",
     },
 
     whyTogetherHeading: "Why Together",
@@ -397,7 +392,7 @@ export const PARTNERS_REGISTRY: Record<string, PartnerDossier> = {
     accentColor: "from-sky-500/20 to-blue-500/10 border-sky-300/40 text-[#008BF8]",
     partnerWebsiteUrl: "https://workspan.com",
     partnerWebsiteLabel: "Visit Workspan",
-    primaryCtaUrl: "https://calendly.com/jen-saasnova/founder-strategy-session-scale-your-gtm-via-aws?month=2026-03",
+    primaryCtaUrl: "https://calendly.com/jen-saasnova/founder-strategy-session-scale-your-gtm-via-aws",
     primaryCtaLabel: "Book a 30-min Execution Strategy Session",
     stats: [
       { label: "CRM Sync", value: "Salesforce & HubSpot" },
@@ -471,7 +466,7 @@ export const PARTNERS_REGISTRY: Record<string, PartnerDossier> = {
     accentColor: "from-emerald-500/20 to-teal-500/10 border-emerald-300/40 text-[#10B981]",
     partnerWebsiteUrl: "https://pronixinc.com",
     partnerWebsiteLabel: "Visit Pronix",
-    primaryCtaUrl: "https://calendly.com/jen-saasnova/founder-strategy-session-scale-your-gtm-via-aws?month=2026-03",
+    primaryCtaUrl: "https://calendly.com/jen-saasnova/founder-strategy-session-scale-your-gtm-via-aws",
     primaryCtaLabel: "Book a Discovery Call",
     stats: [
       { label: "Cloud Engineers", value: "500+" },

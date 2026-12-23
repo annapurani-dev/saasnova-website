@@ -14,6 +14,8 @@ import {
   Handshake,
   ShieldCheck,
 } from "lucide-react";
+import { INVITATION_OPTIONS, REFERRAL_OPTIONS, type PartnerCloud } from "@/lib/partnerFormOptions";
+import { submitForm } from "@/lib/submitForm";
 import { PartnerDossier } from "./partnersData";
 
 interface PartnerDrawerProps {
@@ -23,15 +25,7 @@ interface PartnerDrawerProps {
 }
 
 const CALENDLY_URL =
-  "https://calendly.com/jen-saasnova/founder-strategy-session-scale-your-gtm-via-aws?month=2026-03";
-
-const INVITATION_OPTIONS = [
-  "GTM Speaking Opportunities",
-  "ISV Advisory Panels",
-  "Co-Sell Deal Desk & Enablement",
-  "Marketplace Activation Workshops",
-  "Ecosystem Networking Events",
-];
+  "https://calendly.com/jen-saasnova/founder-strategy-session-scale-your-gtm-via-aws";
 
 export default function PartnerDrawer({
   partner,
@@ -63,12 +57,16 @@ export default function PartnerDrawer({
   const [jobTitle, setJobTitle] = useState("");
   const [division, setDivision] = useState("");
   const [officeLocation, setOfficeLocation] = useState("");
+  const [city, setCity] = useState("");
+  const [state, setState] = useState("");
+  const [country, setCountry] = useState("");
   const [referralSource, setReferralSource] = useState("");
   const [selectedInvites, setSelectedInvites] = useState<string[]>([]);
   const [message, setMessage] = useState("");
   const [consent, setConsent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   // Close on Escape Key
   useEffect(() => {
@@ -100,6 +98,7 @@ export default function PartnerDrawer({
   useEffect(() => {
     if (partner) {
       setIsSubmitted(false);
+      setError(null);
       setIsSubmitting(false);
       setFirstName("");
       setLastName("");
@@ -107,6 +106,9 @@ export default function PartnerDrawer({
       setJobTitle("");
       setDivision("");
       setOfficeLocation("");
+      setCity("");
+      setState("");
+      setCountry("");
       setReferralSource("");
       setSelectedInvites([]);
       setMessage("");
@@ -119,6 +121,9 @@ export default function PartnerDrawer({
   const isHyperscaler =
     partner.drawerType === "hyperscaler-sme" || partner.category === "cloud-gtm";
 
+  const partnerCloud: PartnerCloud =
+    partner.id === "aws-gtm" ? "AWS" : partner.id === "azure-gtm" ? "Azure" : "GCP";
+
   const toggleInvite = (opt: string) => {
     setSelectedInvites((prev) =>
       prev.includes(opt) ? prev.filter((i) => i !== opt) : [...prev, opt]
@@ -129,35 +134,27 @@ export default function PartnerDrawer({
     e.preventDefault();
     setIsSubmitting(true);
     try {
-      const ecosystem = partner?.name?.includes("AWS") || partner?.name?.includes("Amazon")
-        ? "AWS"
-        : partner?.name?.includes("Microsoft") || partner?.name?.includes("Azure")
-        ? "Azure"
-        : partner?.name?.includes("Google")
-        ? "Google Cloud"
-        : "Multi-Cloud";
-
-      const res = await fetch("/api/partners", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      const failure = await submitForm("/api/partners", {
           firstName,
           lastName,
           email,
           company: partner?.name || "Hyperscaler Partner",
-          cloudEcosystem: ecosystem,
+          cloudEcosystem: partnerCloud === "GCP" ? "Google Cloud" : partnerCloud,
           orgType: partner?.categoryLabel || "Hyperscaler Partner",
-          focusArea: selectedInvites.join(", ") || "Co-Sell Enablement",
+          focusArea: selectedInvites.join(", "),
           jobTitle,
           division,
           officeLocation,
+          city,
+          state,
+          country,
           referralSource,
           message,
           consent,
           pageUri: typeof window !== "undefined" ? window.location.href : undefined,
-        }),
-      });
-      if (res.ok) {
+        });
+      setError(failure);
+      if (!failure) {
         setIsSubmitted(true);
       }
     } finally {
@@ -538,15 +535,6 @@ export default function PartnerDrawer({
                   <span className="text-xs font-semibold text-slate-600 italic">
                     {partner.urgentAdvisory.closingNote}
                   </span>
-                  <Link
-                    href={partner.urgentAdvisory.ctaUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-amber-600 hover:bg-amber-700 shadow-2xs transition-colors shrink-0"
-                  >
-                    <span>{partner.urgentAdvisory.ctaText}</span>
-                    <Calendar className="w-3.5 h-3.5" />
-                  </Link>
                 </div>
               </div>
             )}
@@ -772,6 +760,50 @@ export default function PartnerDrawer({
                       />
                     </div>
 
+                    {partnerCloud !== "GCP" && (
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1">
+                            City *
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={city}
+                            onChange={(e) => setCity(e.target.value)}
+                            placeholder="Enter your city"
+                            className="w-full px-3 py-2 rounded-xl text-xs sm:text-[13px] text-slate-800 bg-white border border-slate-200/90 focus:outline-none focus:border-[#008BF8]"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1">
+                            State *
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={state}
+                            onChange={(e) => setState(e.target.value)}
+                            placeholder="Enter your state"
+                            className="w-full px-3 py-2 rounded-xl text-xs sm:text-[13px] text-slate-800 bg-white border border-slate-200/90 focus:outline-none focus:border-[#008BF8]"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1">
+                            Country *
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={country}
+                            onChange={(e) => setCountry(e.target.value)}
+                            placeholder="Enter your country"
+                            className="w-full px-3 py-2 rounded-xl text-xs sm:text-[13px] text-slate-800 bg-white border border-slate-200/90 focus:outline-none focus:border-[#008BF8]"
+                          />
+                        </div>
+                      </div>
+                    )}
+
                     <div>
                       <label className="block text-xs font-semibold text-slate-700 mb-1">
                         How did you hear about SaaSNova? *
@@ -783,26 +815,25 @@ export default function PartnerDrawer({
                         className="w-full px-3 py-2 rounded-xl text-xs sm:text-[13px] text-slate-800 bg-white border border-slate-200/90 focus:outline-none focus:border-[#008BF8] cursor-pointer"
                       >
                         <option value="" disabled>Select referral source...</option>
-                        <option value="LinkedIn / Social Media">LinkedIn / Social Media</option>
-                        <option value="The Jen GTM Show">The Jen GTM Show</option>
-                        <option value="Hyperscaler Field Referral">Field Colleague / Internal Referral</option>
-                        <option value="Event / Conference">Event / Conference</option>
-                        <option value="Other">Other</option>
+                        {REFERRAL_OPTIONS.map((source) => (
+                          <option key={source} value={source}>{source}</option>
+                        ))}
                       </select>
                     </div>
 
                     <div>
                       <label className="block text-xs font-semibold text-slate-700 mb-2">
-                        Invitations Preferences:
+                        I want to receive invitations for * (select at least one)
                       </label>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        {INVITATION_OPTIONS.map((inv) => (
+                        {INVITATION_OPTIONS[partnerCloud].map((inv) => (
                           <label
                             key={inv}
                             className="flex items-center gap-2 text-xs text-slate-700 bg-slate-50/80 p-2 rounded-xl border border-slate-200/80 cursor-pointer"
                           >
                             <input
                               type="checkbox"
+                              required={selectedInvites.length === 0}
                               checked={selectedInvites.includes(inv)}
                               onChange={() => toggleInvite(inv)}
                               className="rounded text-[#008BF8] focus:ring-[#008BF8]"
@@ -811,6 +842,20 @@ export default function PartnerDrawer({
                           </label>
                         ))}
                       </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Message *
+                      </label>
+                      <textarea
+                        rows={3}
+                        required
+                        value={message}
+                        onChange={(e) => setMessage(e.target.value)}
+                        placeholder="Enter your message"
+                        className="w-full px-3 py-2 rounded-xl text-xs sm:text-[13px] text-slate-800 bg-white border border-slate-200/90 focus:outline-none focus:border-[#008BF8] resize-none"
+                      />
                     </div>
 
                     <div className="p-3 bg-slate-50/80 rounded-xl border border-slate-200">
@@ -827,6 +872,12 @@ export default function PartnerDrawer({
                         </span>
                       </label>
                     </div>
+
+                    {error && (
+                      <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700">
+                        {error}
+                      </p>
+                    )}
 
                     <button
                       type="submit"

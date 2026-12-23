@@ -5,17 +5,47 @@ import { serializeCalendly } from "@/server/services/serializers";
 import { dispatchEnquiryNotification } from "@/server/services/notifications";
 import { extractCalendlyTracking } from "@/lib/calendly";
 
+/** Checks the "Calendly-Webhook-Signature: t=<time>,v1=<hmac>" header against the raw request body. */
+function isValidSignature(header: string | null, rawBody: string, signingKey: string): boolean {
+  const parts = new Map(
+    (header ?? "").split(",").map((part) => {
+      const [key, ...value] = part.trim().split("=");
+      return [key, value.join("=")] as const;
+    })
+  );
+  const timestamp = parts.get("t");
+  const signature = parts.get("v1");
+  if (!timestamp || !signature) return false;
+
+  const expected = crypto
+    .createHmac("sha256", signingKey)
+    .update(`${timestamp}.${rawBody}`)
+    .digest();
+  const received = Buffer.from(signature, "hex");
+  return received.length === expected.length && crypto.timingSafeEqual(received, expected);
+}
+
+function parseJson(raw: string) {
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
+
 export async function POST(request: Request) {
   try {
-    const webhookSecret = process.env.CALENDLY_WEBHOOK_SECRET;
-    if (webhookSecret) {
-      const headerSig = request.headers.get("x-calendly-secret") || "";
-      if (headerSig !== webhookSecret) {
+    const rawBody = await request.text();
+    const signingKey = process.env.CALENDLY_WEBHOOK_SECRET?.trim();
+    if (signingKey) {
+      if (!isValidSignature(request.headers.get("calendly-webhook-signature"), rawBody, signingKey)) {
         return NextResponse.json({ error: "Unauthorized webhook" }, { status: 401 });
       }
+    } else if (process.env.NODE_ENV === "production") {
+      return NextResponse.json({ error: "Calendly webhook is not configured" }, { status: 503 });
     }
 
-    const body = await request.json().catch(() => null);
+    const body = parseJson(rawBody);
     if (!body || typeof body !== "object") {
       return NextResponse.json({ error: "Invalid webhook payload" }, { status: 400 });
     }

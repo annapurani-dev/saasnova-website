@@ -1,7 +1,7 @@
 import type { WebsitePageContent } from "@/types/admin";
 
 export const CALENDLY_URL =
-  "https://calendly.com/jen-saasnova/founder-strategy-session-scale-your-gtm-via-aws?month=2026-03";
+  "https://calendly.com/jen-saasnova/founder-strategy-session-scale-your-gtm-via-aws";
 
 export function resolveContactCopy(pageContent?: WebsitePageContent | null) {
   const calendarSection = pageContent?.sections?.find((s) => s.id === "diagnostic");

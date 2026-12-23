@@ -8,7 +8,7 @@ import { MobileClosingCta, MobileGlassHero } from "@/components/mobile/shared/Mo
 import SolutionSuiteMobile from "@/components/mobile/shared/SolutionSuiteMobile";
 
 const CALENDLY =
-  "https://calendly.com/jen-saasnova/founder-strategy-session-scale-your-gtm-via-aws?month=2026-03";
+  "https://calendly.com/jen-saasnova/founder-strategy-session-scale-your-gtm-via-aws";
 
 const GROWTH_PROGRAM_VISUALS = [
   { src: "/images/solutions/gp-1.jpg", alt: "Ideal Stage Fit Target" },
