@@ -43,6 +43,7 @@ next-env.d.ts
 # local scratch scripts & private docs
 /scratch/
 Saas Nova Website SOW.pdf
+prisma/production-db-migration.sql
 
 # local HTML review exports & preview generator
 /*.html

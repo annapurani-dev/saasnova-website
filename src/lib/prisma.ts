@@ -7,15 +7,46 @@ const globalForPrisma = globalThis as unknown as {
   pgPool?: Pool;
 };
 
+function normalizeConnectionString(raw: string): {
+  connectionString: string;
+  requiresSsl: boolean;
+} {
+  try {
+    const url = new URL(raw);
+    const sslmode = url.searchParams.get("sslmode");
+    const hasRootCert = url.searchParams.has("sslrootcert");
+    const requiresSsl =
+      Boolean(sslmode && sslmode !== "disable") ||
+      process.env.DATABASE_SSL === "true";
+
+    // pg-connection-string treats `sslmode=require` as `verify-full` and overwrites
+    // Pool's `ssl` option with `{}`, failing on AWS RDS without an explicit CA bundle.
+    if (
+      sslmode === "require" &&
+      !hasRootCert &&
+      !url.searchParams.has("uselibpqcompat")
+    ) {
+      url.searchParams.set("uselibpqcompat", "true");
+    }
+
+    return { connectionString: url.toString(), requiresSsl };
+  } catch {
+    return {
+      connectionString: raw,
+      requiresSsl:
+        raw.includes("sslmode=require") || process.env.DATABASE_SSL === "true",
+    };
+  }
+}
+
 function createPool(): Pool {
-  const connectionString = process.env.DATABASE_URL;
-  if (!connectionString) {
+  const rawConnectionString = process.env.DATABASE_URL;
+  if (!rawConnectionString) {
     throw new Error("DATABASE_URL environment variable is not set.");
   }
 
-  const requiresSsl =
-    connectionString.includes("sslmode=require") ||
-    process.env.DATABASE_SSL === "true";
+  const { connectionString, requiresSsl } =
+    normalizeConnectionString(rawConnectionString);
 
   return new Pool({
     connectionString,
