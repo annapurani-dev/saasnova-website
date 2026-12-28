@@ -48,10 +48,23 @@ function createPool(): Pool {
   const { connectionString, requiresSsl } =
     normalizeConnectionString(rawConnectionString);
 
+  const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
+  const configuredMax = Number(process.env.PG_POOL_MAX);
+  const maxConnections =
+    Number.isFinite(configuredMax) && configuredMax > 0
+      ? configuredMax
+      : isBuildPhase
+        ? 2
+        : 5;
+
   return new Pool({
     connectionString,
     ssl: requiresSsl ? { rejectUnauthorized: false } : undefined,
-    max: 10,
+    max: maxConnections,
+    connectionTimeoutMillis: 10000,
+    idleTimeoutMillis: 10000,
+    query_timeout: 15000,
+    allowExitOnIdle: isBuildPhase,
   });
 }
 
@@ -65,7 +78,5 @@ export const prisma =
     log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
   });
 
-if (process.env.NODE_ENV !== "production") {
-  globalForPrisma.pgPool = pool;
-  globalForPrisma.prisma = prisma;
-}
+globalForPrisma.pgPool = pool;
+globalForPrisma.prisma = prisma;

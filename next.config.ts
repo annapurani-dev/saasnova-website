@@ -20,6 +20,8 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["@google-analytics/data", "google-auth-library"],
   experimental: {
     turbopackPluginRuntimeStrategy: "workerThreads",
+    staticGenerationMaxConcurrency: 4,
+    staticGenerationMinPagesPerWorker: 60,
   },
   turbopack: {
     rules: {
