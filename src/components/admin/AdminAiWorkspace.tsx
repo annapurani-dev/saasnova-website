@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  AlertCircle,
   BarChart3,
   Bot,
   Brain,
@@ -46,7 +47,7 @@ interface AdminAiWorkspaceProps {
   knowledgeContent: string;
   onChangeKnowledgeContent: (val: string) => void;
   isUploadingKnowledge: boolean;
-  onUploadKnowledgeDoc: () => Promise<boolean> | void;
+  onUploadKnowledgeDoc: (file?: File | null) => Promise<boolean> | void;
   onDeleteKnowledgeDoc?: (docId: string) => Promise<void> | void;
   chatSessions: ChatSessionItem[];
   selectedChatSession: ChatSessionItem | null;
@@ -131,6 +132,7 @@ export default function AdminAiWorkspace({
   const [uploadModalOpen, setUploadModalOpen] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [selectedBinaryFile, setSelectedBinaryFile] = useState<File | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   // Analytics -> Sessions filter bridge
@@ -199,17 +201,34 @@ export default function AdminAiWorkspace({
 
   const handleFileChosen = async (file: File) => {
     setUploadError(null);
+    const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
+    const textExts = new Set(["md", "txt", "csv", "json", "html", "yml", "yaml"]);
+    const officeExts = new Set(["doc", "docx", "ppt", "pptx"]);
+
+    if (officeExts.has(ext)) {
+      const maxOfficeBytes = 10 * 1024 * 1024;
+      if (file.size > maxOfficeBytes) {
+        setUploadError("Please upload Word or PowerPoint files up to 10 MB.");
+        return;
+      }
+      setSelectedBinaryFile(file);
+      if (!knowledgeTitle.trim()) {
+        onChangeKnowledgeTitle(filenameToTitle(file.name));
+      }
+      onChangeKnowledgeFilename(file.name);
+      onChangeKnowledgeContent("");
+      return;
+    }
+
     const maxBytes = 250 * 1024;
     if (file.size > maxBytes) {
       setUploadError("Please upload text/markdown documents up to 250 KB.");
       return;
     }
 
-    const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
-    const allowed = new Set(["md", "txt", "csv", "json", "html", "yml", "yaml"]);
-    if (!allowed.has(ext) && !file.type.startsWith("text/")) {
+    if (!textExts.has(ext) && !file.type.startsWith("text/")) {
       setUploadError(
-        "Unsupported file format. Please upload .md, .txt, .csv, or .json text documents."
+        "Unsupported file format. Please upload .md, .txt, .csv, .json, Word (.doc, .docx), or PowerPoint (.ppt, .pptx)."
       );
       return;
     }
@@ -220,6 +239,7 @@ export default function AdminAiWorkspace({
         setUploadError("The selected file is empty.");
         return;
       }
+      setSelectedBinaryFile(null);
       if (!knowledgeTitle.trim()) {
         onChangeKnowledgeTitle(filenameToTitle(file.name));
       }
@@ -232,6 +252,7 @@ export default function AdminAiWorkspace({
 
   const handleOpenUploadModal = () => {
     setUploadError(null);
+    setSelectedBinaryFile(null);
     setUploadModalOpen(true);
   };
 
@@ -242,13 +263,14 @@ export default function AdminAiWorkspace({
       setUploadError("Document title is required.");
       return;
     }
-    if (!knowledgeContent.trim()) {
+    if (!selectedBinaryFile && !knowledgeContent.trim()) {
       setUploadError("Please choose a document file or paste text content.");
       return;
     }
 
-    const ok = await onUploadKnowledgeDoc();
+    const ok = await onUploadKnowledgeDoc(selectedBinaryFile);
     if (ok !== false) {
+      setSelectedBinaryFile(null);
       setUploadModalOpen(false);
     }
   };
@@ -472,10 +494,43 @@ export default function AdminAiWorkspace({
                     isIndexing ? "animate-spin text-[#008BF8]" : ""
                   }`}
                 />
-                <span>{isIndexing ? "Syncing..." : "Sync Website Content"}</span>
+                <span>{isIndexing ? "Re-Indexing..." : "Trigger Site Re-Index"}</span>
               </button>
             </div>
           </div>
+
+          {(ragState.lastError || ragState.vectorDbStatus === "stale") && (
+            <div
+              className={`rounded-xl border px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs ${
+                ragState.lastError
+                  ? "bg-rose-50 border-rose-200 text-rose-800"
+                  : "bg-amber-50 border-amber-200 text-amber-900"
+              }`}
+            >
+              <div className="flex items-start gap-2 min-w-0">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <div className="min-w-0">
+                  <p className="font-semibold">
+                    {ragState.lastError
+                      ? "Knowledge Base Sync Issue"
+                      : "Knowledge Base Needs Re-Index"}
+                  </p>
+                  <p className="text-[11px] opacity-90 break-words">
+                    {ragState.lastError ||
+                      "New or updated knowledge assets are waiting to be synced to Amazon Bedrock."}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={isIndexing}
+                onClick={onTriggerReindex}
+                className="shrink-0 h-8 px-3 rounded-lg bg-white border border-current/20 font-semibold hover:bg-white/80 transition cursor-pointer disabled:opacity-50"
+              >
+                {isIndexing ? "Re-Indexing..." : "Trigger Site Re-Index"}
+              </button>
+            </div>
+          )}
 
           {/* Summary KPI Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
@@ -735,7 +790,7 @@ export default function AdminAiWorkspace({
                               onClick={onTriggerReindex}
                               className="h-8 px-3.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
                             >
-                              Sync Website Content
+                              Trigger Site Re-Index
                             </button>
                             <button
                               type="button"
@@ -776,14 +831,17 @@ export default function AdminAiWorkspace({
                     Upload Document to Chatbot Knowledge
                   </h2>
                   <p className="text-[11px] text-slate-500">
-                    Upload a Markdown/text file or paste company notes directly.
+                    Upload Markdown/text, Word (.doc, .docx), or PowerPoint (.ppt, .pptx) files, or paste notes directly.
                   </p>
                 </div>
               </div>
               <button
                 type="button"
                 disabled={isUploadingKnowledge}
-                onClick={() => setUploadModalOpen(false)}
+                onClick={() => {
+                  setSelectedBinaryFile(null);
+                  setUploadModalOpen(false);
+                }}
                 className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -820,7 +878,7 @@ export default function AdminAiWorkspace({
                 <input
                   ref={fileInputRef}
                   type="file"
-                  accept=".md,.txt,.csv,.json,.yml,.yaml,text/markdown,text/plain"
+                  accept=".md,.txt,.csv,.json,.yml,.yaml,.doc,.docx,.ppt,.pptx,text/markdown,text/plain,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation"
                   className="hidden"
                   onChange={(e) => {
                     const file = e.target.files?.[0];
@@ -833,9 +891,32 @@ export default function AdminAiWorkspace({
                   Click to choose a file or drag &amp; drop here
                 </p>
                 <p className="text-[11px] text-slate-400 mt-0.5">
-                  Supports .md, .txt, .csv, .json up to 250 KB (or paste text below)
+                  Supports .md, .txt, .csv, .json (250 KB) and Word (.doc, .docx) / PowerPoint (.ppt, .pptx) up to 10 MB
                 </p>
               </div>
+
+              {selectedBinaryFile && (
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-sky-200 bg-sky-50/70 px-3.5 py-2.5 text-xs">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <FileText className="w-4 h-4 text-[#008BF8] shrink-0" />
+                    <div className="min-w-0">
+                      <p className="font-semibold text-slate-800 truncate">
+                        {selectedBinaryFile.name}
+                      </p>
+                      <p className="text-[11px] text-slate-500">
+                        {formatBytes(selectedBinaryFile.size)} · Ready to extract text &amp; sync to Bedrock Knowledge Base
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedBinaryFile(null)}
+                    className="text-[11px] font-semibold text-slate-600 hover:text-rose-600 shrink-0 cursor-pointer"
+                  >
+                    Remove
+                  </button>
+                </div>
+              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
@@ -865,25 +946,30 @@ export default function AdminAiWorkspace({
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Document Content <span className="text-rose-500">*</span>
-                </label>
-                <textarea
-                  rows={8}
-                  value={knowledgeContent}
-                  onChange={(e) => onChangeKnowledgeContent(e.target.value)}
-                  placeholder="Paste product FAQs, positioning playbooks, pricing notes, or upload a file above..."
-                  className="w-full rounded-lg border border-slate-200 p-3 text-xs font-mono text-slate-800 focus:border-[#008BF8] focus:outline-hidden resize-y"
-                  required
-                />
-              </div>
+              {!selectedBinaryFile && (
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Document Content <span className="text-rose-500">*</span>
+                  </label>
+                  <textarea
+                    rows={8}
+                    value={knowledgeContent}
+                    onChange={(e) => onChangeKnowledgeContent(e.target.value)}
+                    placeholder="Paste product FAQs, positioning playbooks, pricing notes, or upload a file above..."
+                    className="w-full rounded-lg border border-slate-200 p-3 text-xs font-mono text-slate-800 focus:border-[#008BF8] focus:outline-hidden resize-y"
+                    required
+                  />
+                </div>
+              )}
 
               <div className="pt-2 border-t border-slate-100 flex items-center justify-end gap-2">
                 <button
                   type="button"
                   disabled={isUploadingKnowledge}
-                  onClick={() => setUploadModalOpen(false)}
+                  onClick={() => {
+                    setSelectedBinaryFile(null);
+                    setUploadModalOpen(false);
+                  }}
                   className="h-9 px-4 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
                 >
                   Cancel

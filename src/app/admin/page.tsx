@@ -2178,24 +2178,36 @@ export default function AdminDashboardPage() {
     }
   };
 
-  const handleUploadKnowledgeDoc = async (): Promise<boolean> => {
-    if (!knowledgeTitle.trim() || !knowledgeContent.trim()) {
-      showToast("Title and content are required.");
+  const handleUploadKnowledgeDoc = async (file?: File | null): Promise<boolean> => {
+    if (!knowledgeTitle.trim() || (!file && !knowledgeContent.trim())) {
+      showToast("Title and document file or content are required.");
       return false;
     }
     setIsUploadingKnowledge(true);
     try {
-      const res = await fetch("/api/admin/rag", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "upload",
-          title: knowledgeTitle.trim(),
-          filename: knowledgeFilename.trim() || "company-doc.md",
-          content: knowledgeContent,
-          contentType: "text/markdown",
-        }),
-      });
+      const res = file
+        ? await fetch("/api/admin/rag", {
+            method: "POST",
+            body: (() => {
+              const fd = new FormData();
+              fd.append("action", "upload");
+              fd.append("title", knowledgeTitle.trim());
+              fd.append("filename", knowledgeFilename.trim() || file.name);
+              fd.append("file", file);
+              return fd;
+            })(),
+          })
+        : await fetch("/api/admin/rag", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "upload",
+              title: knowledgeTitle.trim(),
+              filename: knowledgeFilename.trim() || "company-doc.md",
+              content: knowledgeContent,
+              contentType: "text/markdown",
+            }),
+          });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Upload failed");
       if (data.rag) setRagState(data.rag);
@@ -2203,7 +2215,7 @@ export default function AdminDashboardPage() {
       setKnowledgeFilename("company-overview.md");
       setKnowledgeContent("");
       await refreshAuditLogs();
-      showToast("✓ Knowledge document added to Spark AI.");
+      showToast("✓ Document uploaded and queued for Bedrock Knowledge Base.");
       return true;
     } catch (error) {
       showToast(error instanceof Error ? error.message : "Upload failed.");

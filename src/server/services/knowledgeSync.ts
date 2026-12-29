@@ -83,6 +83,46 @@ export async function getRagKnowledgeState() {
   };
 }
 
+async function startBedrockIngestionIfConfigured(): Promise<{
+  ingestionJobId: string | null;
+  kbId: string | null;
+  alreadyRunning?: boolean;
+}> {
+  const bucket = getKnowledgeBucket();
+  const kbId = process.env.BEDROCK_KNOWLEDGE_BASE_ID || null;
+  const dataSourceId = process.env.BEDROCK_KB_DATA_SOURCE_ID || null;
+
+  if (!bucket || !kbId || !dataSourceId) {
+    return { ingestionJobId: null, kbId };
+  }
+
+  await prisma.ragIndexState.update({
+    where: { id: "default" },
+    data: { crawlerStatus: "embedding" },
+  });
+
+  try {
+    const bedrock = getBedrockAgentClient();
+    const job = await bedrock.send(
+      new StartIngestionJobCommand({
+        knowledgeBaseId: kbId,
+        dataSourceId,
+        description: `SaaSNova website sync ${new Date().toISOString()}`,
+      })
+    );
+    return {
+      ingestionJobId: job.ingestionJob?.ingestionJobId || null,
+      kbId,
+    };
+  } catch (err) {
+    const name = err instanceof Error ? err.name : "";
+    if (name === "ConflictException") {
+      return { ingestionJobId: null, kbId, alreadyRunning: true };
+    }
+    throw err;
+  }
+}
+
 export async function syncWebsiteKnowledgeToS3(uploadedBy = "system") {
   await ensureRagState();
   await prisma.ragIndexState.update({
@@ -126,25 +166,7 @@ export async function syncWebsiteKnowledgeToS3(uploadedBy = "system") {
       where: { status: "published" },
     });
 
-    let ingestionJobId: string | null = null;
-    const kbId = process.env.BEDROCK_KNOWLEDGE_BASE_ID;
-    const dataSourceId = process.env.BEDROCK_KB_DATA_SOURCE_ID;
-
-    if (bucket && kbId && dataSourceId) {
-      await prisma.ragIndexState.update({
-        where: { id: "default" },
-        data: { crawlerStatus: "embedding" },
-      });
-      const bedrock = getBedrockAgentClient();
-      const job = await bedrock.send(
-        new StartIngestionJobCommand({
-          knowledgeBaseId: kbId,
-          dataSourceId,
-          description: `SaaSNova website sync ${new Date().toISOString()}`,
-        })
-      );
-      ingestionJobId = job.ingestionJob?.ingestionJobId || null;
-    }
+    const { ingestionJobId, kbId } = await startBedrockIngestionIfConfigured();
 
     const pageFiles = files.filter((f) => f.key.startsWith("website/pages"));
     const updated = await prisma.ragIndexState.update({
@@ -183,14 +205,17 @@ export async function syncWebsiteKnowledgeToS3(uploadedBy = "system") {
 export async function uploadCompanyDocToS3(input: {
   title: string;
   filename: string;
-  content: string;
+  content: string | Buffer;
+  previewText?: string;
   contentType?: string;
   uploadedBy?: string;
 }) {
   const safeName = input.filename.replace(/[^a-zA-Z0-9._-]/g, "-");
   const key = `company-docs/${Date.now()}-${safeName}`;
   const bucket = getKnowledgeBucket();
-  const body = input.content;
+  const bodyBuffer = Buffer.isBuffer(input.content)
+    ? input.content
+    : Buffer.from(input.content, "utf8");
 
   if (bucket) {
     const s3 = getS3Client();
@@ -198,7 +223,7 @@ export async function uploadCompanyDocToS3(input: {
       new PutObjectCommand({
         Bucket: bucket,
         Key: key,
-        Body: body,
+        Body: bodyBuffer,
         ContentType: input.contentType || "text/markdown; charset=utf-8",
       })
     );
@@ -210,24 +235,27 @@ export async function uploadCompanyDocToS3(input: {
       source: "company_docs",
       s3Key: key,
       contentType: input.contentType || "text/markdown",
-      byteSize: Buffer.byteLength(body, "utf8"),
+      byteSize: bodyBuffer.byteLength,
       status: "published",
       uploadedBy: input.uploadedBy || "admin",
       lastSyncedAt: new Date(),
     },
   });
 
-  // Also store a local copy (up to 250 KB) so Spark local fallback & Admin preview can inspect anytime
-  if (Buffer.byteLength(body, "utf8") <= 250 * 1024) {
+  // Also store a local text copy (up to 250 KB) so Spark local fallback & Admin preview can inspect anytime
+  const localBody =
+    input.previewText ??
+    (Buffer.isBuffer(input.content) ? "" : input.content);
+  if (localBody && Buffer.byteLength(localBody, "utf8") <= 250 * 1024) {
     await prisma.globalConfig.upsert({
       where: { key: `kb_local:${key}` },
       create: {
         key: `kb_local:${key}`,
-        configData: { title: input.title, body },
+        configData: { title: input.title, body: localBody },
         updatedBy: input.uploadedBy || "admin",
       },
       update: {
-        configData: { title: input.title, body },
+        configData: { title: input.title, body: localBody },
         updatedBy: input.uploadedBy || "admin",
       },
     });
@@ -237,18 +265,54 @@ export async function uploadCompanyDocToS3(input: {
     where: { status: "published" },
   });
 
+  let ingestionJobId: string | null = null;
+  let kbId: string | null = null;
+  let ingestionError: string | null = null;
+  try {
+    const ingestion = await startBedrockIngestionIfConfigured();
+    ingestionJobId = ingestion.ingestionJobId;
+    kbId = ingestion.kbId;
+  } catch (err) {
+    ingestionError =
+      err instanceof Error ? err.message : "Failed to start Bedrock ingestion.";
+  }
+
+  const hasBedrockKb = Boolean(
+    bucket &&
+      process.env.BEDROCK_KNOWLEDGE_BASE_ID &&
+      process.env.BEDROCK_KB_DATA_SOURCE_ID
+  );
+
   await prisma.ragIndexState.upsert({
     where: { id: "default" },
     create: {
       id: "default",
       totalDocuments,
       totalChunks: totalDocuments,
-      vectorDbStatus: bucket ? "stale" : "synced",
+      bedrockKbId: kbId || undefined,
+      ingestionJobId,
+      crawlerStatus: "idle",
+      vectorDbStatus: ingestionError
+        ? "stale"
+        : !bucket || hasBedrockKb
+          ? "synced"
+          : "stale",
+      lastError: ingestionError,
+      lastIndexedAt: !ingestionError && hasBedrockKb ? new Date() : undefined,
     },
     update: {
-      vectorDbStatus: bucket ? "stale" : "synced",
       totalDocuments,
       totalChunks: totalDocuments,
+      bedrockKbId: kbId || undefined,
+      ingestionJobId,
+      crawlerStatus: "idle",
+      vectorDbStatus: ingestionError
+        ? "stale"
+        : !bucket || hasBedrockKb
+          ? "synced"
+          : "stale",
+      lastError: ingestionError,
+      ...( !ingestionError && hasBedrockKb ? { lastIndexedAt: new Date() } : {} ),
     },
   });
 
@@ -324,13 +388,30 @@ export async function deleteKnowledgeDocument(id: string) {
     where: { status: "published" },
   });
 
+  let ingestionJobId: string | null = null;
+  let ingestionError: string | null = null;
+  try {
+    const ingestion = await startBedrockIngestionIfConfigured();
+    ingestionJobId = ingestion.ingestionJobId;
+  } catch (err) {
+    ingestionError =
+      err instanceof Error ? err.message : "Failed to re-sync after delete.";
+  }
+
   await prisma.ragIndexState
     .update({
       where: { id: "default" },
       data: {
         totalDocuments,
         totalChunks: totalDocuments,
-        vectorDbStatus: bucket ? "stale" : "synced",
+        crawlerStatus: "idle",
+        ingestionJobId,
+        lastError: ingestionError,
+        vectorDbStatus: ingestionError
+          ? "stale"
+          : bucket && !process.env.BEDROCK_KNOWLEDGE_BASE_ID
+            ? "stale"
+            : "synced",
       },
     })
     .catch(() => {});
