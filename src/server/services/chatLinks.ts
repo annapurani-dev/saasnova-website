@@ -166,7 +166,11 @@ function isRelevant(link: SiteLink, question: string, answer: string, catalog: S
 }
 
 const SMALL_TALK =
-  /^\s*(hi|hello|hey|thanks|thank you|thx|ok|okay|great|cool|bye|goodbye|good (morning|afternoon|evening))[\s!.,]*$/i;
+  /^\s*(hi|hello|hey|hiya|thanks|thank you|thx|ok|okay|great|cool|perfect|awesome|got it|bye|goodbye|good (morning|afternoon|evening)|how are you)(\s+(there|spark|so much|a lot|very much))?([\s,!.]+(that('?s| was| is)?\s+)?(really |very |so )?(helpful|great|useful|perfect|clear|thanks|thank you))?[\s!.,?]*$/i;
+
+export function isSmallTalk(text: string) {
+  return SMALL_TALK.test(text);
+}
 
 export function selectRelevantLinks(input: {
   catalog: SiteLink[];
@@ -177,7 +181,7 @@ export function selectRelevantLinks(input: {
   contextHint?: string;
 }): SiteLink[] {
   const { catalog, question, answer, picked = [], sources = [], contextHint = "" } = input;
-  if (SMALL_TALK.test(question)) return [];
+  if (isSmallTalk(question)) return [];
 
   const byId = new Map(catalog.map((l) => [l.id, l]));
   const byPath = new Map(catalog.map((l) => [l.path, l]));
@@ -249,10 +253,24 @@ const PATH_PATTERN = /(^|[\s(`"'“])(\/[a-z0-9][a-z0-9_\-]*(?:\/[a-z0-9_\-]+)*(
 export function parseModelReply(raw: string, catalog: SiteLink[]) {
   const picked: string[] = [];
   let offerCall = false;
+  let offTopic = false;
+  let notCovered = false;
   let text = raw.replace(/<thinking>[\s\S]*?<\/thinking>/gi, "").replace(/<\/?response>/gi, "");
 
+  text = text.replace(/\[\[?\s*OFF[_\s-]?TOPIC\s*\]?\]?/gi, () => {
+    offTopic = true;
+    return "";
+  });
+  text = text.replace(/\[\[?\s*NOT[_\s-]?COVERED\s*\]?\]?/gi, () => {
+    notCovered = true;
+    return "";
+  });
   text = text.replace(/\[\[\s*PAGES?\s*:?([^\]]*)\]?\]?/gi, (_, list: string) => {
-    picked.push(...list.split(/[,\n]/).map((s) => s.replace(/[`*]/g, "").trim()).filter(Boolean));
+    for (const item of list.split(/[,\n]/).map((s) => s.replace(/[`*]/g, "").trim()).filter(Boolean)) {
+      if (/^off[_\s-]?topic$/i.test(item)) offTopic = true;
+      else if (/^not[_\s-]?covered$/i.test(item)) notCovered = true;
+      else picked.push(item);
+    }
     return "";
   });
   text = text.replace(/\[\[\s*OFFER_CALL\s*\]?\]?/gi, () => {
@@ -323,5 +341,5 @@ export function parseModelReply(raw: string, catalog: SiteLink[]) {
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 
-  return { text, picked, offerCall };
+  return { text, picked, offerCall, offTopic, notCovered };
 }

@@ -64,7 +64,7 @@ export const SITE_LINKS: SiteLink[] = [
 
   {
     id: "storefront",
-    label: "Storefront",
+    label: "AWS Marketplace Storefront",
     path: "/solutions/storefront",
     summary: "AWS Marketplace Storefront solution (SFaaS).",
     keywords: ["storefront", "sfaas", "buy with aws"],
@@ -108,7 +108,7 @@ export const SITE_LINKS: SiteLink[] = [
   },
   {
     id: "ignite",
-    label: "Ignite",
+    label: "Ignite: AWS Marketplace GTM Activation Program",
     path: "/solutions/growth-programs#ignite",
     parentId: "programs",
     summary: "Ignite activation sprint for AWS Marketplace.",
@@ -117,7 +117,7 @@ export const SITE_LINKS: SiteLink[] = [
   },
   {
     id: "supernova",
-    label: "SuperNova",
+    label: "SuperNova: AWS Marketplace GTM Expansion Program",
     path: "/solutions/growth-programs#supernova",
     parentId: "programs",
     summary: "SuperNova growth program.",
@@ -126,7 +126,7 @@ export const SITE_LINKS: SiteLink[] = [
   },
   {
     id: "novax",
-    label: "NovaX",
+    label: "NovaX: AWS Marketplace GTM Premium Program",
     path: "/solutions/growth-programs#novax",
     parentId: "programs",
     summary: "NovaX multi-cloud scale program.",
@@ -145,7 +145,7 @@ export const SITE_LINKS: SiteLink[] = [
   },
   {
     id: "pdmaas",
-    label: "PDMaaS",
+    label: "Partner Development Manager as a Service",
     path: "/solutions/fractional-operators#pdmaas",
     parentId: "services",
     summary: "Partner Development Manager as a Service.",
@@ -154,7 +154,7 @@ export const SITE_LINKS: SiteLink[] = [
   },
   {
     id: "pmmaas",
-    label: "PMMaaS",
+    label: "Partner Marketing Manager as a Service",
     path: "/solutions/fractional-operators#pmmaas",
     parentId: "services",
     summary: "Partner Marketing Manager as a Service.",
@@ -163,7 +163,7 @@ export const SITE_LINKS: SiteLink[] = [
   },
   {
     id: "palaas",
-    label: "PALaaS",
+    label: "Partner Alliance Leader as a Service",
     path: "/solutions/fractional-operators#palaas",
     parentId: "services",
     summary: "Partner Alliance Leader as a Service.",
@@ -173,7 +173,7 @@ export const SITE_LINKS: SiteLink[] = [
 
   {
     id: "gtm-ops",
-    label: "GTM & Ops",
+    label: "GTM & Operations",
     path: "/solutions/systems-ops#systems-selection",
     summary: "GTM operations automation: PRMaaS and PCMaaS.",
     keywords: ["gtm & ops", "gtm ops", "gtm and ops", "systems & ops", "systems and ops"],
@@ -181,7 +181,7 @@ export const SITE_LINKS: SiteLink[] = [
   },
   {
     id: "prmaas",
-    label: "PRMaaS",
+    label: "Partner Revenue Measurement as a Service",
     path: "/solutions/systems-ops#prmaas",
     parentId: "gtm-ops",
     summary: "Partner Revenue Measurement as a Service.",
@@ -190,7 +190,7 @@ export const SITE_LINKS: SiteLink[] = [
   },
   {
     id: "pcmaas",
-    label: "PCMaaS",
+    label: "Partner Central Migration as a Service",
     path: "/solutions/systems-ops#pcmaas",
     parentId: "gtm-ops",
     summary: "Partner Central Migration as a Service.",

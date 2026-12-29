@@ -70,6 +70,7 @@ export function isSparkConfigDoc(key: string) {
 export interface ReferenceLink {
   id: string;
   label: string;
+  topic: string;
   href: string;
   group: string;
 }
@@ -95,10 +96,14 @@ export function parseReferenceLinks(markdown: string): ReferenceLink[] {
     }
     if (!ALLOWED_REFERENCE_HOSTS.has(url.hostname)) continue;
     const topic = row[1].trim();
-    const prefix = /PRM/.test(group) && !/PRM/i.test(topic) ? "PRM " : "";
+    const prefix = /PRM/.test(group) && !/PRM/i.test(topic) ? "Partner Revenue Measurement " : "";
+    const label = `${prefix}${topic}`
+      .replace(/\bACE\b/g, "APN Customer Engagements")
+      .replace(/\bFAQ\b/g, "Frequently Asked Questions");
     links.push({
       id: `ref-${links.length + 1}`,
-      label: `${prefix}${topic}`,
+      label,
+      topic: `${/PRM/.test(group) ? "PRM " : ""}${topic}`,
       href: url.toString(),
       group,
     });
@@ -173,7 +178,7 @@ export function selectReferenceLinks(refs: ReferenceLink[], question: string, pi
 
   const asked = new Set(words(question));
   const scored = candidates
-    .map((r) => ({ r, score: words(r.label).filter((w) => asked.has(w)).length }))
+    .map((r) => ({ r, score: words(r.topic).filter((w) => asked.has(w)).length }))
     .sort((a, b) => b.score - a.score);
   const best = scored.filter((s) => s.score > 0).slice(0, 2).map((s) => s.r);
   return best.length ? best : [candidates[0]];
@@ -195,22 +200,22 @@ const LISTING_ONLY_SERVICES = [
   },
   {
     id: "listing-crm",
-    label: "CRM Connector Implementation",
+    label: "CRM Connector Implementation Service",
     pattern: /\bcrm connector\b/i,
   },
   {
     id: "listing-genai",
-    label: "GenAI Competency Readiness",
+    label: "Generative AI Competency Readiness as a Service",
     pattern: /\b(gen ?ai|generative ai) competency\b/i,
   },
   {
     id: "listing-boxaas",
-    label: "BOXaaS",
+    label: "AWS BOX Funding Readiness as a Service",
     pattern: /\b(boxaas|aws box|box funding)\b/i,
   },
   {
     id: "listing-advisory",
-    label: "AWS Marketplace Advisory",
+    label: "AWS Marketplace Advisory Service",
     pattern: /\bmarketplace advisory\b/i,
   },
 ];
