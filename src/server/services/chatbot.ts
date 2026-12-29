@@ -1,14 +1,19 @@
 import { randomUUID } from "crypto";
 import {
   InvokeAgentCommand,
-  RetrieveAndGenerateCommand,
+  RetrieveCommand,
 } from "@aws-sdk/client-bedrock-agent-runtime";
+import {
+  ConverseCommand,
+  type Message as BedrockMessage,
+} from "@aws-sdk/client-bedrock-runtime";
 import { prisma } from "@/lib/prisma";
 import { buildCalendlyUrl } from "@/lib/calendly";
 import { recommendSiteLinks, SITE_LINKS } from "@/lib/siteLinks";
 import {
   getBedrockAgentRuntimeClient,
-  getBedrockModelArn,
+  getBedrockModelId,
+  getBedrockRuntimeClient,
   isBedrockAgentConfigured,
   isBedrockConfigured,
 } from "@/server/services/awsClients";
@@ -400,25 +405,16 @@ async function invokeBedrockAgent(
   };
 }
 
-const SPARK_KB_PROMPT = [
+const SPARK_SYSTEM_PROMPT = [
   "You are Spark, the SaaSNova operator-led Cloud GTM assistant.",
   "Your tone is formal, friendly, and consultative. Address the visitor by first name when provided.",
-  "Answer only from the search results below.",
+  "Answer strictly from the retrieved Knowledge Base context provided with the question.",
   "Structure answers as a short paragraph, then key points as bullets, then recommended website paths (for example /solutions/growth-programs) for more detail.",
   "For commercial intent, pricing, scope, fit, or when the visitor asks to book or speak with Jen, offer a 30-min Founder Strategy Session.",
   "For support requests from existing clients, reply with a short paragraph and direct them to /support. Do not offer a sales call in that reply.",
   "For partnership requests, reply with a short paragraph and direct them to /contact?type=partnership. Do not offer a sales call in that reply.",
-  "Never invent pricing. If the search results do not cover the question, say so honestly and offer a 30-min Founder Strategy Session.",
-  "",
-  "Search results:",
-  "<context>",
-  "$search_results$",
-  "</context>",
-  "",
-  "$output_format_instructions$",
-  "",
-  "Visitor query: $query$",
-].join("\n");
+  "Never invent pricing or capabilities not grounded in the retrieved context. If the context does not cover the question, say so honestly and offer a 30-min Founder Strategy Session.",
+].join(" ");
 
 function mapS3UriToSitePath(uri: string): string | null {
   const match = uri.match(/\/website\/pages(\/[^.]+)\.md$/);
@@ -441,96 +437,118 @@ async function invokeBedrockKnowledgeBase(
   },
   pageUri?: string
 ): Promise<Omit<ChatReply, "sessionId">> {
-  const client = getBedrockAgentRuntimeClient();
+  const kbClient = getBedrockAgentRuntimeClient();
+  const runtimeClient = getBedrockRuntimeClient();
   const knowledgeBaseId = process.env.BEDROCK_KNOWLEDGE_BASE_ID!;
-  const modelArn = getBedrockModelArn();
+  const modelId = getBedrockModelId();
 
-  const contextPrefix = [
+  // Retrieve works on both Managed Knowledge Bases and standard Vector Knowledge Bases
+  // when retrievalConfiguration is omitted (uses KB defaults).
+  const retrieveRes = await kbClient.send(
+    new RetrieveCommand({
+      knowledgeBaseId,
+      retrievalQuery: { text: message },
+    })
+  );
+
+  const retrievalResults = (retrieveRes.retrievalResults || []).slice(0, 6);
+  const contextBlocks: string[] = [];
+  const retrievedPaths: string[] = [];
+
+  for (const item of retrievalResults) {
+    const text = item.content?.text?.trim();
+    const pageUrlMeta = item.metadata?.pageurl;
+    const s3Uri = item.location?.s3Location?.uri;
+    const mappedPath =
+      typeof pageUrlMeta === "string" && pageUrlMeta.startsWith("/")
+        ? pageUrlMeta
+        : s3Uri
+          ? mapS3UriToSitePath(s3Uri)
+          : null;
+
+    if (mappedPath) retrievedPaths.push(mappedPath);
+    if (text) {
+      const sourceLabel =
+        mappedPath || (s3Uri ? s3Uri.split("/").pop() : "knowledge-base");
+      contextBlocks.push(`[Source: ${sourceLabel}]\n${text}`);
+    }
+  }
+
+  // Load prior turns (excluding the visitor message already saved for this turn)
+  const recentRows = await prisma.chatMessage.findMany({
+    where: { sessionId: session.id },
+    orderBy: { createdAt: "desc" },
+    take: 9,
+    select: { sender: true, text: true },
+  });
+  // Drop the newest row (current visitor turn) and reverse to chronological order.
+  const priorRows = recentRows.slice(1).reverse();
+
+  const history: BedrockMessage[] = [];
+  for (const row of priorRows) {
+    const role: "user" | "assistant" =
+      row.sender === "visitor" ? "user" : "assistant";
+    const text = row.text.trim();
+    if (!text) continue;
+    // Converse requires starting with "user" and alternating roles.
+    if (history.length === 0 && role !== "user") continue;
+    const prev = history[history.length - 1];
+    if (prev && prev.role === role) {
+      prev.content = [{ text: `${prev.content?.[0]?.text || ""}\n${text}` }];
+    } else {
+      history.push({ role, content: [{ text }] });
+    }
+  }
+  if (history.length > 0 && history[history.length - 1].role === "user") {
+    history.pop();
+  }
+
+  const visitorMeta = [
     session.visitorName
-      ? `Visitor: ${firstNameOf(session.visitorName)}${session.company ? ` from ${session.company}` : ""}`
+      ? `Visitor first name: ${firstNameOf(session.visitorName)}${session.company ? ` from ${session.company}` : ""}`
       : null,
     pageUri ? `Current page: ${pageUri}` : null,
   ]
     .filter(Boolean)
     .join(" | ");
 
-  const inputText = contextPrefix ? `[${contextPrefix}] ${message}` : message;
+  const currentUserPrompt = [
+    visitorMeta ? `[${visitorMeta}]` : null,
+    "Retrieved Knowledge Base context:",
+    contextBlocks.length > 0
+      ? contextBlocks.join("\n\n---\n\n")
+      : "(No matching documents returned from Knowledge Base.)",
+    "",
+    `Visitor question: ${message}`,
+  ]
+    .filter((line) => line !== null)
+    .join("\n");
 
-  // RetrieveAndGenerate requires Bedrock-issued sessionIds; ignore legacy SES-* ids.
-  const existingBedrockSessionId =
-    session.bedrockSessionId && !session.bedrockSessionId.startsWith("SES-")
-      ? session.bedrockSessionId
-      : undefined;
-
-  const buildCommand = (bedrockSessionId?: string) =>
-    new RetrieveAndGenerateCommand({
-      ...(bedrockSessionId ? { sessionId: bedrockSessionId } : {}),
-      input: { text: inputText },
-      retrieveAndGenerateConfiguration: {
-        type: "KNOWLEDGE_BASE",
-        knowledgeBaseConfiguration: {
-          knowledgeBaseId,
-          modelArn,
-          retrievalConfiguration: {
-            vectorSearchConfiguration: {
-              numberOfResults: 5,
-            },
-          },
-          generationConfiguration: {
-            promptTemplate: {
-              textPromptTemplate: SPARK_KB_PROMPT,
-            },
-            inferenceConfig: {
-              textInferenceConfig: {
-                temperature: 0.2,
-                maxTokens: 700,
-              },
-            },
-          },
-        },
+  const converseRes = await runtimeClient.send(
+    new ConverseCommand({
+      modelId,
+      system: [{ text: SPARK_SYSTEM_PROMPT }],
+      messages: [
+        ...history,
+        { role: "user", content: [{ text: currentUserPrompt }] },
+      ],
+      inferenceConfig: {
+        temperature: 0.2,
+        maxTokens: 700,
       },
-    });
+    })
+  );
 
-  let response;
-  try {
-    response = await client.send(buildCommand(existingBedrockSessionId));
-  } catch (err) {
-    // If Bedrock's session expired, retry once with a fresh Bedrock session.
-    if (existingBedrockSessionId) {
-      response = await client.send(buildCommand(undefined));
-    } else {
-      throw err;
-    }
-  }
-
-  if (response.sessionId && response.sessionId !== session.bedrockSessionId) {
-    await prisma.chatSession.update({
-      where: { id: session.id },
-      data: { bedrockSessionId: response.sessionId },
-    });
-  }
-
-  let completion = response.output?.text?.trim() || "";
-  if (!completion) {
-    completion =
-      "I can help with SaaSNova marketplace GTM programs. Ask about Ignite, PDMaaS, Storefront, or book a strategy session.";
-  }
+  const completion =
+    converseRes.output?.message?.content
+      ?.map((block) => ("text" in block && block.text ? block.text : ""))
+      .join("")
+      .trim() ||
+    "I can help with SaaSNova marketplace GTM programs. Ask about Ignite, PDMaaS, Storefront, or book a strategy session.";
 
   const parsed = parseAgentTraceForActions(completion, session.sessionId, pageUri);
-
-  for (const cit of response.citations || []) {
-    for (const ref of cit.retrievedReferences || []) {
-      const pageUrlMeta = ref.metadata?.pageurl;
-      if (typeof pageUrlMeta === "string" && pageUrlMeta.startsWith("/")) {
-        parsed.citations.push(pageUrlMeta);
-        continue;
-      }
-      const s3Uri = ref.location?.s3Location?.uri;
-      if (s3Uri) {
-        const mapped = mapS3UriToSitePath(s3Uri);
-        if (mapped) parsed.citations.push(mapped);
-      }
-    }
+  for (const p of retrievedPaths) {
+    parsed.citations.push(p);
   }
 
   if (

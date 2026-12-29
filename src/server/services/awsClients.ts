@@ -5,6 +5,9 @@ import {
 import {
   BedrockAgentRuntimeClient,
 } from "@aws-sdk/client-bedrock-agent-runtime";
+import {
+  BedrockRuntimeClient,
+} from "@aws-sdk/client-bedrock-runtime";
 
 const region =
   process.env.BEDROCK_AWS_REGION ||
@@ -26,7 +29,8 @@ function getAwsClientConfig() {
 
 let s3: S3Client | null = null;
 let bedrockAgent: BedrockAgentClient | null = null;
-let bedrockRuntime: BedrockAgentRuntimeClient | null = null;
+let bedrockAgentRuntime: BedrockAgentRuntimeClient | null = null;
+let bedrockRuntime: BedrockRuntimeClient | null = null;
 
 export function getAwsRegion() {
   return region;
@@ -43,8 +47,15 @@ export function getBedrockAgentClient() {
 }
 
 export function getBedrockAgentRuntimeClient() {
+  if (!bedrockAgentRuntime) {
+    bedrockAgentRuntime = new BedrockAgentRuntimeClient(getAwsClientConfig());
+  }
+  return bedrockAgentRuntime;
+}
+
+export function getBedrockRuntimeClient() {
   if (!bedrockRuntime) {
-    bedrockRuntime = new BedrockAgentRuntimeClient(getAwsClientConfig());
+    bedrockRuntime = new BedrockRuntimeClient(getAwsClientConfig());
   }
   return bedrockRuntime;
 }
@@ -61,6 +72,14 @@ export function isBedrockKnowledgeBaseConfigured() {
 
 export function isBedrockConfigured() {
   return isBedrockAgentConfigured() || isBedrockKnowledgeBaseConfigured();
+}
+
+export function getBedrockModelId() {
+  return (
+    process.env.BEDROCK_MODEL_ARN ||
+    process.env.BEDROCK_MODEL_ID ||
+    "amazon.nova-lite-v1:0"
+  );
 }
 
 export function getBedrockModelArn() {
