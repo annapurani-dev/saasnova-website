@@ -23,14 +23,16 @@ const LINKEDIN_BUTTON =
   "group inline-flex items-center justify-center gap-2 rounded-full border-[1.5px] border-slate-200/90 bg-white px-5 h-[46px] text-sm font-bold text-slate-800 whitespace-nowrap shadow-2xs active:scale-[0.98] transition-all w-full shrink-0";
 
 export default function CareersMobile({
+  initialRoleId,
   roles,
   pageContent,
 }: {
+  initialRoleId?: string | null;
   roles: CareerRole[];
   pageContent?: WebsitePageContent | null;
 }) {
   const copy = resolveOpenRolesCopy(pageContent);
-  const [selectedRoleId, setSelectedRoleId] = useState<string | null>(null);
+  const [selectedRoleId, setSelectedRoleId] = useState<string | null>(initialRoleId ?? null);
   const [modalOpen, setModalOpen] = useState(false);
   const [roleValue, setRoleValue] = useState("");
   const dossierRef = useRef<HTMLDivElement>(null);

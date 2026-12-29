@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import Link from "next/link";
 import ScrollReveal from "@/components/ScrollReveal";
 import FractionalOperatorsMobile from "@/components/mobile/FractionalOperatorsMobile";
@@ -79,6 +79,8 @@ import {
   type ClosingCtaBlock,
 } from "@/lib/livePageDefaults";
 
+const OVERVIEW_HASH_IDS = ["operator-selection"] as const;
+
 export default function FractionalOperatorsClient({
   services,
   pageContent,
@@ -103,6 +105,8 @@ export default function FractionalOperatorsClient({
   };
 
   useSolutionHashNavigation(ROLE_TABS, setActiveTab, "operator-selection");
+  const ignoreSection = useCallback(() => {}, []);
+  useSolutionHashNavigation(OVERVIEW_HASH_IDS, ignoreSection);
 
   const program = activeTab ? services[activeTab] : null;
 

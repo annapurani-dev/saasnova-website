@@ -26,6 +26,7 @@ function YouTubeIcon({ className = "w-4 h-4" }: { className?: string }) {
 
 interface TvShowStageProps {
   initialFilter?: "all" | "webinars";
+  initialEpisodeId?: string;
   episodes: ShowEpisode[];
   copy?: ResourceChannelCopy;
 }
@@ -41,7 +42,7 @@ export default function TvShowStage(props: TvShowStageProps) {
   return <TvShowStageContent {...props} />;
 }
 
-function TvShowStageContent({ initialFilter, episodes, copy }: TvShowStageProps) {
+function TvShowStageContent({ initialFilter, initialEpisodeId, episodes, copy }: TvShowStageProps) {
   const fullEpisodes = episodes.filter((ep) => !ep.isShort);
   const shortEpisodes = episodes.filter((ep) => ep.isShort);
   const webinarEpisodes = episodes.filter((ep) => ep.isWebinar);
@@ -51,6 +52,8 @@ function TvShowStageContent({ initialFilter, episodes, copy }: TvShowStageProps)
   );
 
   const [activeEpisode, setActiveEpisode] = useState<ShowEpisode>(() => {
+    const requested = initialEpisodeId && episodes.find((ep) => ep.id === initialEpisodeId);
+    if (requested) return requested;
     if (initialFilter === "webinars") {
       return webinarEpisodes[0] || fullEpisodes[0] || episodes[0];
     }

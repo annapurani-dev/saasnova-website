@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import Link from "next/link";
 import ScrollReveal from "@/components/ScrollReveal";
 import SystemsOpsMobile from "@/components/mobile/SystemsOpsMobile";
@@ -78,6 +78,8 @@ import {
   type ClosingCtaBlock,
 } from "@/lib/livePageDefaults";
 
+const OVERVIEW_HASH_IDS = ["systems-selection"] as const;
+
 export default function SystemsOpsClient({
   systems,
   pageContent,
@@ -102,6 +104,8 @@ export default function SystemsOpsClient({
   };
 
   useSolutionHashNavigation(SYSTEM_TABS, setActiveTab, "systems-selection");
+  const ignoreSection = useCallback(() => {}, []);
+  useSolutionHashNavigation(OVERVIEW_HASH_IDS, ignoreSection);
 
   const program = activeTab ? systems[activeTab] : null;
 

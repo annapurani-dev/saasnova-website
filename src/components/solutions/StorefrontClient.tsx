@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useSolutionHashNavigation } from "@/lib/scrollNavigation";
 import Link from "next/link";
 import Image from "next/image";
 import ScrollReveal from "@/components/ScrollReveal";
@@ -236,6 +237,14 @@ export interface StorefrontClientProps {
   closingCta?: ClosingCtaBlock;
 }
 
+const STOREFRONT_HASH_IDS = [
+  "storefront-hero",
+  "partner-ecosystem",
+  "what-we-helped-build",
+  "testimonials",
+  "storefront-cta",
+] as const;
+
 export default function StorefrontClient({
   pageContent,
   ecosystemHeading,
@@ -250,6 +259,8 @@ export default function StorefrontClient({
   stories,
   closingCta,
 }: StorefrontClientProps) {
+  const handleSectionSelect = useCallback(() => {}, []);
+  useSolutionHashNavigation(STOREFRONT_HASH_IDS, handleSectionSelect);
   const ecosystemSection = pageContent?.sections?.find((s) => s.id === "ecosystem");
   const ctaSection = pageContent?.sections?.find(
     (s) => s.id === "closing-cta" || s.id === "architecture"

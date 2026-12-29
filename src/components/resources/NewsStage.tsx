@@ -50,13 +50,16 @@ function resolveArticle(item: NewsItem): NewsArticle {
 }
 
 interface NewsStageProps {
+  initialNewsId?: string;
   newsItems: NewsItem[];
   copy?: ResourceChannelCopy;
 }
 
-export default function NewsStage({ newsItems, copy }: NewsStageProps) {
+export default function NewsStage({ initialNewsId, newsItems, copy }: NewsStageProps) {
   const [filter, setFilter] = useState<string>("all");
-  const [activeArticleId, setActiveArticleId] = useState<string | null>(null);
+  const [activeArticleId, setActiveArticleId] = useState<string | null>(() =>
+    newsItems.some((n) => n.id === initialNewsId) ? initialNewsId! : null
+  );
   const [readerTab, setReaderTab] = useState<"broadsheet" | "wire">("broadsheet");
 
   const dossierRef = useRef<HTMLDivElement>(null);

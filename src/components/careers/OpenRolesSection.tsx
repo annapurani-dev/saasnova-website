@@ -23,6 +23,7 @@ export function LinkedInIcon({ className = "w-4 h-4" }: { className?: string }) 
 }
 
 interface OpenRolesSectionProps {
+  initialRoleId?: string | null;
   roles: CareerRole[];
   pageContent?: WebsitePageContent | null;
 }
@@ -67,7 +68,7 @@ export function resolveOpenRolesCopy(pageContent?: WebsitePageContent | null) {
   };
 }
 
-export default function OpenRolesSection({ roles, pageContent }: OpenRolesSectionProps) {
+export default function OpenRolesSection({ initialRoleId, roles, pageContent }: OpenRolesSectionProps) {
   const {
     founderQuoteAvatar,
     rolesHeading,
@@ -80,7 +81,7 @@ export default function OpenRolesSection({ roles, pageContent }: OpenRolesSectio
     bottomEmail,
     bottomPhone,
   } = resolveOpenRolesCopy(pageContent);
-  const [selectedRoleId, setSelectedRoleId] = useState<string | null>(null);
+  const [selectedRoleId, setSelectedRoleId] = useState<string | null>(initialRoleId ?? null);
 
   const handleRoleToggle = (roleId: string) => {
     setSelectedRoleId((prev) => (prev === roleId ? null : roleId));

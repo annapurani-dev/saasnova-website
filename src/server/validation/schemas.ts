@@ -213,20 +213,20 @@ export const mediaUpdateSchema = z.object({
 
 export const chatStartSchema = z.object({
   name: z.string().trim().min(1, "Please enter your name.").max(120),
-  email: z.string().trim().email("Please enter a valid email address."),
+  email: z.string().trim().max(254).email("Please enter a valid email address."),
   company: z.string().trim().min(1, "Please enter your company name.").max(160),
-  pageUri: z.string().trim().optional(),
-  visitorId: z.string().trim().optional(),
+  pageUri: z.string().trim().max(300).optional(),
+  visitorId: z.string().trim().max(100).optional(),
 });
 
 export const chatMessageSchema = z.object({
-  message: z.string().trim().min(1, "Message is required.").max(4000),
-  sessionId: z.string().trim().min(1, "Please share your details to start the chat."),
-  pageUri: z.string().trim().optional(),
+  message: z.string().trim().min(1, "Message is required.").max(1500, "Please keep your message a little shorter."),
+  sessionId: z.string().trim().min(1, "Please share your details to start the chat.").max(64),
+  pageUri: z.string().trim().max(300).optional(),
 });
 
 export const chatFeedbackSchema = z.object({
-  sessionId: z.string().trim().min(1),
+  sessionId: z.string().trim().min(1).max(64),
   rating: z.number().int().min(1).max(5).optional(),
   comment: z.string().trim().max(1000).optional(),
   endReason: z.enum(["manual", "closed", "inactive"]).default("manual"),

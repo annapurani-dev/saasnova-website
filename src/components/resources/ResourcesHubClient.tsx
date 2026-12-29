@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect, Suspense } from "react";
+import React, { useCallback, useState, useEffect, Suspense } from "react";
+import { useSolutionHashNavigation } from "@/lib/scrollNavigation";
 import { useRouter, useSearchParams } from "next/navigation";
 import FinalCTA, { type FinalCTAData } from "@/components/FinalCTA";
 import ResourceStudioSwitcher from "@/components/resources/ResourceStudioSwitcher";
@@ -34,6 +35,8 @@ interface ResourcesHubClientProps {
   news: NewsItem[];
 }
 
+const RESOURCES_HASH_IDS = ["resources-hero", "resources-workspace", "resources-cta"] as const;
+
 function ResourcesHubInner({
   pageContent,
   finalCta,
@@ -58,6 +61,10 @@ function ResourcesHubInner({
   const viewParam = searchParams.get("view") as ResourceView | null;
   const articleParam = searchParams.get("article") || undefined;
   const caseParam = searchParams.get("case") || undefined;
+  const newsParam = searchParams.get("news") || undefined;
+  const episodeParam = searchParams.get("episode") || undefined;
+  const handleSectionSelect = useCallback(() => {}, []);
+  useSolutionHashNavigation(RESOURCES_HASH_IDS, handleSectionSelect);
 
   const validViews: ResourceView[] = [
     "blog",
@@ -92,6 +99,8 @@ function ResourcesHubInner({
     params.set("view", view);
     params.delete("article");
     params.delete("case");
+    params.delete("news");
+    params.delete("episode");
     router.replace(`/resources?${params.toString()}`, { scroll: false });
 
     if (typeof window !== "undefined") {
@@ -181,19 +190,21 @@ function ResourcesHubInner({
             </div>
             <div id="stage-show" style={{ display: activeView === "show" ? "block" : "none" }}>
               <TvShowStage
+                key={`${isWebinarsRoute ? "webinars" : "show"}-${episodeParam || ""}`}
+                initialEpisodeId={episodeParam}
                 initialFilter={isWebinarsRoute ? "webinars" : undefined}
                 episodes={episodes}
                 copy={channelCopy.show}
               />
             </div>
             <div id="stage-case-studies" style={{ display: activeView === "case-studies" ? "block" : "none" }}>
-              <CaseStudiesStage initialCaseId={caseParam} caseStudies={caseStudies} copy={channelCopy["case-studies"]} />
+              <CaseStudiesStage key={caseParam || "all"} initialCaseId={caseParam} caseStudies={caseStudies} copy={channelCopy["case-studies"]} />
             </div>
             <div id="stage-events" style={{ display: activeView === "events" ? "block" : "none" }}>
               <EventsStage events={events} copy={channelCopy.events} />
             </div>
             <div id="stage-news" style={{ display: activeView === "news" ? "block" : "none" }}>
-              <NewsStage newsItems={news} copy={channelCopy.news} />
+              <NewsStage key={newsParam || "all"} initialNewsId={newsParam} newsItems={news} copy={channelCopy.news} />
             </div>
           </div>
         </div>

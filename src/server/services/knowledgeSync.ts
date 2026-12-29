@@ -137,6 +137,7 @@ export async function syncWebsiteKnowledgeToS3(uploadedBy = "system") {
   try {
     const files = await buildWebsiteKnowledgeFiles();
     const bucket = getKnowledgeBucket();
+    const currentKeys = new Set(files.map((f) => f.key));
 
     if (bucket) {
       const s3 = getS3Client();
@@ -148,7 +149,7 @@ export async function syncWebsiteKnowledgeToS3(uploadedBy = "system") {
             Body: file.body,
             ContentType: "text/markdown; charset=utf-8",
             Metadata: {
-              pageurl: file.pageUrl.slice(0, 256),
+              ...(file.pageUrl ? { pageurl: file.pageUrl.slice(0, 256) } : {}),
               source: file.source,
             },
           })
@@ -162,13 +163,28 @@ export async function syncWebsiteKnowledgeToS3(uploadedBy = "system") {
       }
     }
 
+    // Remove website files that are no longer exported so outdated tags leave the index.
+    if (bucket && files.length > 0) {
+      for (const object of await listKnowledgeBucketObjects("website/")) {
+        if (!object.Key || !object.Key.endsWith(".md") || currentKeys.has(object.Key)) continue;
+        await getS3Client().send(new DeleteObjectCommand({ Bucket: bucket, Key: object.Key }));
+      }
+    }
+    if (files.length > 0) {
+      await prisma.knowledgeDocument.deleteMany({
+        where: { source: "website", s3Key: { startsWith: "website/", notIn: [...currentKeys] } },
+      });
+    }
+
     const docCount = await prisma.knowledgeDocument.count({
       where: { status: "published" },
     });
 
     const { ingestionJobId, kbId } = await startBedrockIngestionIfConfigured();
 
-    const pageFiles = files.filter((f) => f.key.startsWith("website/pages"));
+    const pageFiles = Array.from(
+      new Set(files.map((f) => f.pageUrl.split(/[?#]/)[0]).filter(Boolean))
+    );
     const updated = await prisma.ragIndexState.update({
       where: { id: "default" },
       data: {
@@ -423,8 +439,14 @@ export async function listKnowledgeBucketObjects(prefix = "website/") {
   const bucket = getKnowledgeBucket();
   if (!bucket) return [];
   const s3 = getS3Client();
-  const res = await s3.send(
-    new ListObjectsV2Command({ Bucket: bucket, Prefix: prefix, MaxKeys: 200 })
-  );
-  return res.Contents || [];
+  const objects = [];
+  let token: string | undefined;
+  do {
+    const res = await s3.send(
+      new ListObjectsV2Command({ Bucket: bucket, Prefix: prefix, ContinuationToken: token })
+    );
+    objects.push(...(res.Contents || []));
+    token = res.IsTruncated ? res.NextContinuationToken : undefined;
+  } while (token);
+  return objects;
 }

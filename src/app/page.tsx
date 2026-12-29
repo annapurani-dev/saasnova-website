@@ -1,3 +1,4 @@
+import { HomeHashDeepLink } from "@/components/HashDeepLink";
 import HeroSection from "@/components/HeroSection";
 import HomeHeroMobile from "@/components/mobile/HomeHeroMobile";
 import ClientLogosSection from "@/components/ClientLogosSection";
@@ -94,6 +95,7 @@ export default async function Home() {
 
   return (
     <div className="relative overflow-x-clip">
+      <HomeHashDeepLink />
       {/* SECTION 01: HERO */}
       <HomeHeroMobile pageContent={pageContent} cloudLogos={resolvedHeroCloudLogos} />
       <HeroSection pageContent={pageContent} cloudLogos={resolvedHeroCloudLogos} />

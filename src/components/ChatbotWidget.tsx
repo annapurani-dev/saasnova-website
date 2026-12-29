@@ -22,7 +22,7 @@ import NovaLiveBot from "@/components/NovaLiveBot";
 import { trackEvent } from "@/lib/trackEvent";
 
 interface ChatAction {
-  type: "redirect" | "book" | "support" | "lead" | "link";
+  type: "redirect" | "book" | "support" | "lead" | "link" | "reference" | "marketplace";
   label: string;
   href?: string;
   path?: string;
@@ -59,7 +59,7 @@ interface PersistedChat {
 
 const IDLE_MS = 15 * 60 * 1000;
 const AUTO_END_MS = 2 * 60 * 1000;
-const STORAGE_KEY = "spark-chat-v1";
+const STORAGE_KEY = "spark-chat-v2";
 
 const GREETING =
   "Good day, and welcome to SaaSNova. I'm Spark, your cloud GTM assistant. Before we begin, may I have a few details so I can assist you better?";
@@ -114,7 +114,8 @@ function firstName(name: string) {
 }
 
 function renderText(text: string) {
-  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  const formatted = text.replace(/^[ \t]*[-*][ \t]+/gm, "• ").replace(/^#{1,4}[ \t]+/gm, "");
+  const parts = formatted.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
   return parts.map((part, i) => {
     if (part.startsWith("**") && part.endsWith("**")) {
       return (
@@ -141,9 +142,9 @@ function uniquePageLinks(actions?: ChatAction[]) {
   const seen = new Set<string>();
   const links: { href: string; label: string; external: boolean }[] = [];
   for (const action of actions ?? []) {
-    if (action.type === "book") continue;
+    if (action.type === "book" || action.type === "reference" || action.type === "marketplace") continue;
     const href = action.href || action.path;
-    if (!href || seen.has(href)) continue;
+    if (!href || !href.startsWith("/") || href.startsWith("//") || seen.has(href)) continue;
     seen.add(href);
     links.push({
       href,
@@ -153,6 +154,24 @@ function uniquePageLinks(actions?: ChatAction[]) {
   }
   return links;
 }
+
+function referenceLinks(actions?: ChatAction[]) {
+  return (actions ?? []).filter(
+    (a): a is ChatAction & { href: string } =>
+      a.type === "reference" && /^https:\/\/(docs\.)?aws\.amazon\.com\//.test(a.href || "")
+  );
+}
+
+function marketplaceLinks(actions?: ChatAction[]) {
+  return (actions ?? []).filter(
+    (a): a is ChatAction & { href: string } =>
+      a.type === "marketplace" &&
+      /^https:\/\/aws\.amazon\.com\/marketplace\/pp\/prodview-[a-z0-9]+$/.test(a.href || "")
+  );
+}
+
+const FRIENDLY_ERROR =
+  "Sorry about that. I'm having a brief hiccup, but it should clear up in a moment. Please try your question again, or use one of the options below and our team will gladly help.";
 
 interface ChatbotWidgetProps {
   pageUri?: string;
@@ -287,13 +306,20 @@ export default function ChatbotWidget({ pageUri }: ChatbotWidgetProps) {
         body: JSON.stringify({ name, email, company, pageUri: currentPage() }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || "Unable to start the chat.");
+      if (!res.ok) {
+        setDetailsError(
+          res.status < 500 && data.error
+            ? data.error
+            : "Sorry, we couldn't start the chat just now. Please try again in a moment."
+        );
+        return;
+      }
       setSessionId(data.sessionId);
       setPhase("chat");
       setLastActivity(nowMs());
       appendBot({ text: data.text });
-    } catch (err) {
-      setDetailsError(err instanceof Error ? err.message : "Unable to start the chat.");
+    } catch {
+      setDetailsError("Sorry, we couldn't connect just now. Please check your connection and try again.");
     } finally {
       setStarting(false);
     }
@@ -327,17 +353,21 @@ export default function ChatbotWidget({ pageUri }: ChatbotWidgetProps) {
           appendBot({ text: "Your previous session has expired. Please confirm your details to continue." });
           return;
         }
-        throw new Error(data.error || "Chat request failed.");
+        if (res.status === 429 || res.status === 400) {
+          setError(data.error || "Please try again in a moment.");
+          if (data.code !== "LIMIT_REACHED") setInput(trimmed);
+          return;
+        }
+        throw new Error("Chat request failed.");
       }
       appendBot({
         text: data.text || "I can help with SaaSNova GTM programs and booking a call.",
         citations: data.citations || [],
         actions: data.actions || [],
       });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to reach the assistant.");
+    } catch {
       appendBot({
-        text: "I hit a temporary issue answering that. You can still book a strategy session or open Support / Contact.",
+        text: FRIENDLY_ERROR,
         actions: [
           { type: "book", label: "Book Strategy Session", href: CALENDLY_FALLBACK },
           { type: "support", label: "Support", href: "/support", path: "/support" },
@@ -597,6 +627,8 @@ export default function ChatbotWidget({ pageUri }: ChatbotWidgetProps) {
                     const time = formatTime(msg.at);
                     const bookActions = msg.actions?.filter((a) => a.type === "book") ?? [];
                     const pageLinks = uniquePageLinks(msg.actions);
+                    const references = referenceLinks(msg.actions);
+                    const listings = marketplaceLinks(msg.actions);
 
                     return (
                       <div
@@ -639,6 +671,12 @@ export default function ChatbotWidget({ pageUri }: ChatbotWidgetProps) {
                                     <li key={link.href}>
                                       <Link
                                         href={link.href}
+                                        onClick={() => {
+                                          if (!link.external) {
+                                            setLastActivity(nowMs());
+                                            setIsOpen(false);
+                                          }
+                                        }}
                                         target={link.external ? "_blank" : undefined}
                                         rel={link.external ? "noopener noreferrer" : undefined}
                                         className="group flex items-center justify-between gap-2 rounded-xl bg-white px-3 py-2 text-[13px] font-semibold text-[#0070CC] ring-1 ring-slate-200/80 transition hover:ring-[#008BF8]/50"
@@ -650,6 +688,52 @@ export default function ChatbotWidget({ pageUri }: ChatbotWidgetProps) {
                                           <ArrowRight className="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-0.5" />
                                         )}
                                       </Link>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            )}
+
+                            {isBot && listings.length > 0 && (
+                              <div className="mt-3 rounded-2xl bg-[#F3F8FE] p-3 ring-1 ring-[#008BF8]/10">
+                                <p className="text-[12.5px] font-semibold text-[#0F1923]">
+                                  View on AWS Marketplace:
+                                </p>
+                                <ul className="mt-2 space-y-1.5">
+                                  {listings.map((listing) => (
+                                    <li key={listing.href}>
+                                      <a
+                                        href={listing.href}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="flex items-center justify-between gap-2 rounded-xl bg-white px-3 py-2 text-[13px] font-semibold text-[#0070CC] ring-1 ring-slate-200/80 transition hover:ring-[#008BF8]/50"
+                                      >
+                                        <span className="min-w-0">{listing.label}</span>
+                                        <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                                      </a>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            )}
+
+                            {isBot && references.length > 0 && (
+                              <div className="mt-3 rounded-2xl bg-amber-50/60 p-3 ring-1 ring-amber-200/60">
+                                <p className="text-[12.5px] font-semibold text-[#0F1923]">
+                                  Official AWS documentation:
+                                </p>
+                                <ul className="mt-2 space-y-1.5">
+                                  {references.map((ref) => (
+                                    <li key={ref.href}>
+                                      <a
+                                        href={ref.href}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="flex items-center justify-between gap-2 rounded-xl bg-white px-3 py-2 text-[13px] font-semibold text-slate-700 ring-1 ring-slate-200/80 transition hover:ring-amber-300"
+                                      >
+                                        <span className="min-w-0">{ref.label}</span>
+                                        <ExternalLink className="h-3.5 w-3.5 shrink-0 text-amber-600" />
+                                      </a>
                                     </li>
                                   ))}
                                 </ul>
@@ -848,6 +932,7 @@ export default function ChatbotWidget({ pageUri }: ChatbotWidgetProps) {
                   }}
                   onKeyDown={handleComposerKeyDown}
                   disabled={!inputEnabled}
+                  maxLength={1500}
                   aria-label="Message Spark"
                   placeholder={phase === "feedback" ? "This chat has ended" : "Type your question…"}
                   className="max-h-[120px] min-w-0 flex-1 resize-none bg-transparent py-2 text-[16px] leading-6 text-[#0F1923] outline-none placeholder:text-slate-400 disabled:cursor-not-allowed sm:text-[14px]"

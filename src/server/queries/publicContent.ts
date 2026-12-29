@@ -48,12 +48,31 @@ export async function getAllPublishedPages() {
   return pages.map(serializeSitePage);
 }
 
+// global_configs also holds internal records (knowledge copies, admin notes), so only these are public.
+const PUBLIC_GLOBAL_KEYS = [
+  "announcement_strip",
+  "global_header",
+  "global_footer",
+  "resource_spotlight",
+  "partners_registry",
+  "careers_config",
+  "home_testimonials",
+  "final_cta",
+  "home_solutions_hub",
+  "home_execution_engine",
+  "home_storefront",
+  "about_page_data",
+  "solutions_data",
+];
+
 export async function getPublishedGlobals() {
   "use cache";
   cacheTag("globals");
   cacheLife("hours");
 
-  const rows = await prisma.globalConfig.findMany();
+  const rows = await prisma.globalConfig.findMany({
+    where: { key: { in: PUBLIC_GLOBAL_KEYS } },
+  });
   const map: Record<string, unknown> = {};
   for (const row of rows) {
     map[row.key] = row.configData;
@@ -68,6 +87,7 @@ export async function getPublishedGlobalByKey<T = unknown>(
   cacheTag("globals", `global:${key}`);
   cacheLife("hours");
 
+  if (!PUBLIC_GLOBAL_KEYS.includes(key)) return null;
   const row = await prisma.globalConfig.findUnique({
     where: { key },
   });

@@ -110,11 +110,15 @@ export function useSolutionHashNavigation<T extends string>(
       let attempts = 0;
       const attemptScroll = () => {
         const opts = { behavior: "smooth" as const, updateHash: false, notifySelection: false };
-        const scrolled =
-          scrollToSectionId(id, opts) ||
-          (!!fallbackSectionId &&
-            (scrollToSectionId(`${fallbackSectionId}-detail`, opts) ||
-              scrollToSectionId(fallbackSectionId, opts)));
+        const scrollIfVisible = (target: string) => {
+          const el = findVisibleSection(target);
+          return !!el && el.getClientRects().length > 0 && scrollToSectionId(target, opts);
+        };
+        const scrolled = fallbackSectionId
+          ? scrollIfVisible(id) ||
+            scrollIfVisible(`${fallbackSectionId}-detail`) ||
+            scrollIfVisible(fallbackSectionId)
+          : scrollToSectionId(id, opts);
         if (!scrolled && attempts < 5) {
           attempts += 1;
           window.setTimeout(attemptScroll, 80);

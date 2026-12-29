@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import ScrollReveal from "@/components/ScrollReveal";
@@ -86,6 +86,8 @@ import {
   type ClosingCtaBlock,
 } from "@/lib/livePageDefaults";
 
+const OVERVIEW_HASH_IDS = ["program-selection"] as const;
+
 export default function GrowthProgramsClient({
   programs,
   pageContent,
@@ -108,6 +110,8 @@ export default function GrowthProgramsClient({
   };
 
   useSolutionHashNavigation(PROGRAM_TABS, setActiveTab, "program-selection");
+  const ignoreSection = useCallback(() => {}, []);
+  useSolutionHashNavigation(OVERVIEW_HASH_IDS, ignoreSection);
 
   const handleSelectProgram = (tab: ProgramTab) => {
     setActiveTab(tab);

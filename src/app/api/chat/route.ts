@@ -5,9 +5,9 @@ import { allowRequest, clientKey } from "@/server/services/rateLimit";
 
 export async function POST(request: Request) {
   try {
-    if (!allowRequest(clientKey(request, "chat"), 30)) {
+    if (!allowRequest(clientKey(request, "chat"), 15)) {
       return NextResponse.json(
-        { error: "Too many chat requests. Please wait a moment." },
+        { error: "You're sending messages quite quickly. Please give me a moment and try again." },
         { status: 429 }
       );
     }
@@ -21,14 +21,24 @@ export async function POST(request: Request) {
       );
     }
 
+    if (!allowRequest(`chat-session:${parsed.data.sessionId}`, 10)) {
+      return NextResponse.json(
+        { error: "You're sending messages quite quickly. Please give me a moment and try again." },
+        { status: 429 }
+      );
+    }
+
     const reply = await handleChatMessage(parsed.data);
     return NextResponse.json({ ok: true, ...reply });
   } catch (error) {
     if (error instanceof ChatSessionError) {
-      return NextResponse.json({ error: error.message, code: error.code }, { status: 400 });
+      const status = error.code === "LIMIT_REACHED" ? 429 : 400;
+      return NextResponse.json({ error: error.message, code: error.code }, { status });
     }
-    const message =
-      error instanceof Error ? error.message : "Unable to process chat message.";
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error("[chat] message failed", error);
+    return NextResponse.json(
+      { error: "Sorry, something went wrong on our side. Please try again in a moment." },
+      { status: 500 }
+    );
   }
 }

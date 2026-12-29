@@ -1,10 +1,11 @@
 import { createHash } from "crypto";
 import { prisma } from "@/lib/prisma";
-import { SITE_LINKS } from "@/lib/siteLinks";
+import { getSiteLinkById, resourcePaths, siteLinkPath } from "@/lib/siteLinks";
 
 export interface ExportedKnowledgeFile {
   key: string;
   title: string;
+  /** Real site path this content appears on, or "" for site-wide content. */
   pageUrl: string;
   body: string;
   source: "website" | "company_docs" | "upload";
@@ -18,196 +19,297 @@ function hashContent(body: string): string {
   return createHash("sha256").update(body).digest("hex").slice(0, 16);
 }
 
+const PAGE_LINK_IDS: Record<string, string> = {
+  "/": "home",
+  "/about": "about",
+  "/careers": "careers",
+  "/contact": "contact",
+  "/partners": "partners-cloud",
+  "/resources": "resources",
+  "/support": "support",
+  "/solutions/storefront": "storefront",
+  "/solutions/growth-programs": "programs",
+  "/solutions/fractional-operators": "services",
+  "/solutions/systems-ops": "gtm-ops",
+};
+
+const SECTION_LINK_IDS: Record<string, Record<string, string>> = {
+  "/": {
+    trust: "home-trust",
+    "how-we-execute": "home-execution",
+    solutions: "home-solutions",
+    testimonials: "home-testimonials",
+    "storefront-launch": "storefront",
+  },
+  "/about": { team: "about-team", founder: "about-founder", journey: "about-journey", clients: "about-clients" },
+  "/careers": { "open-roles": "careers-roles", "open-application": "careers-apply" },
+  "/contact": { "inquiry-form": "contact-message" },
+  "/support": { "ticket-portal": "support-ticket" },
+  "/partners": { "alliance-hero": "partners-alliances" },
+  "/resources": {
+    "channel-blog": "resources-blog",
+    "channel-show": "resources-show",
+    "channel-case-studies": "resources-cases",
+    "channel-events": "resources-events",
+    "channel-news": "resources-news",
+  },
+  "/solutions/storefront": { ecosystem: "storefront-ecosystem" },
+  "/solutions/growth-programs": { ignite: "ignite", supernova: "supernova", novax: "novax" },
+  "/solutions/fractional-operators": { pdmaas: "pdmaas", pmmaas: "pmmaas", palaas: "palaas" },
+  "/solutions/systems-ops": { prmaas: "prmaas", pcmaas: "pcmaas" },
+};
+
+const STYLE_KEY =
+  /(color|class|icon|image|avatar|initials|bg$|border|hover|href|link|url|src|style|placeholder|theme|accent|visuals|formconfig|^id$|^logo$|^quotelogo$|^num$|^number$)/i;
+
+function asRecord(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
+}
+
+function humanize(key: string) {
+  return key
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/[_-]+/g, " ")
+    .replace(/^./, (c) => c.toUpperCase());
+}
+
+/** Render CMS JSON as readable markdown, leaving out styling, images and links. */
+function jsonToMarkdown(value: unknown, depth = 0): string {
+  if (value == null || value === "" || typeof value === "boolean") return "";
+  if (typeof value === "string") {
+    return /^(https?:|mailto:|tel:|\/|#|bg-|text-)/.test(value.trim()) ? "" : value.trim();
+  }
+  if (typeof value === "number") return String(value);
+  if (Array.isArray(value)) {
+    return value
+      .map((item) => jsonToMarkdown(item, depth + 1))
+      .filter(Boolean)
+      .map((item) => (item.includes("\n") ? item : `- ${item}`))
+      .join("\n");
+  }
+  return Object.entries(asRecord(value))
+    .filter(([key]) => !STYLE_KEY.test(key))
+    .map(([key, child]) => {
+      const text = jsonToMarkdown(child, depth + 1);
+      if (!text) return "";
+      return text.includes("\n") ? `${humanize(key)}:\n${text}` : `${humanize(key)}: ${text}`;
+    })
+    .filter(Boolean)
+    .join("\n");
+}
+
+function htmlToText(html: string | null | undefined) {
+  return (html || "")
+    .replace(/<\/(p|h[1-6]|li|div)>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+function pageKeyBase(slug: string) {
+  return `website/pages${slug === "/" ? "/home" : slug}`;
+}
+
 export async function buildWebsiteKnowledgeFiles(): Promise<ExportedKnowledgeFile[]> {
   const files: ExportedKnowledgeFile[] = [];
 
-  const [pages, globals, blogs, caseStudies, webinars, events, news, careers] =
+  const [pages, globals, blogs, caseStudies, episodes, webinars, events, news, careers] =
     await Promise.all([
       prisma.sitePage.findMany({
         where: { status: "published" },
         include: { sections: { orderBy: { sortOrder: "asc" } } },
       }),
-      prisma.globalConfig.findMany(),
+      prisma.globalConfig.findMany({ where: { NOT: { key: { startsWith: "kb_local:" } } } }),
       prisma.blogPost.findMany({ where: { status: "published" } }),
       prisma.caseStudy.findMany({ where: { status: "published" } }),
+      prisma.showEpisode.findMany({ where: { status: "published" } }),
       prisma.webinar.findMany({ where: { status: "published" } }),
       prisma.eventItem.findMany({ where: { status: "published" } }),
       prisma.newsItem.findMany({ where: { status: "published" } }),
       prisma.careerRole.findMany({ where: { status: "published" } }),
     ]);
 
-  for (const page of pages) {
-    const sectionText = page.sections
-      .map((s) => {
-        const bits = [
-          s.eyebrow,
-          s.headline,
-          s.subtitle,
-          s.body,
-          Array.isArray(s.bullets)
-            ? (s.bullets as string[]).map((b) => `- ${b}`).join("\n")
-            : null,
-        ].filter(Boolean);
-        return bits.join("\n\n");
-      })
+  const add = (key: string, title: string, pageUrl: string, parts: unknown[]) => {
+    const body = parts
+      .map((part) => (typeof part === "string" ? part.trim() : ""))
+      .filter(Boolean)
       .join("\n\n");
+    if (!body) return;
+    files.push({ key, title, pageUrl, body: toMarkdownSection(title, body), source: "website" });
+  };
 
-    const body = toMarkdownSection(
-      page.title,
-      [
-        `URL: ${page.slug}`,
-        page.heroTitle,
-        page.heroSubtitle,
-        page.metaDescription,
-        sectionText,
+  for (const page of pages) {
+    const pageId = PAGE_LINK_IDS[page.slug];
+    const sectionIds = SECTION_LINK_IDS[page.slug] || {};
+    const rootParts: unknown[] = [
+      page.heroEyebrow,
+      page.heroTitle,
+      page.heroSubtitle,
+      page.metaDescription,
+    ];
+
+    for (const s of page.sections) {
+      const text = [
+        s.eyebrow,
+        s.headline,
+        s.subtitle,
+        s.body,
+        Array.isArray(s.bullets)
+          ? (s.bullets as unknown[]).filter((b) => typeof b === "string").map((b) => `- ${b}`).join("\n")
+          : null,
+        jsonToMarkdown(s.cards),
       ]
         .filter(Boolean)
-        .join("\n\n")
-    );
+        .join("\n\n");
+      if (!text) continue;
 
-    files.push({
-      key: `website/pages${page.slug === "/" ? "/home" : page.slug}.md`,
-      title: page.title,
-      pageUrl: page.slug,
-      body,
-      source: "website",
-    });
+      const sectionId = pageId ? sectionIds[s.sectionKey] : undefined;
+      if (sectionId && sectionId !== pageId) {
+        const link = getSiteLinkById(sectionId)!;
+        add(`${pageKeyBase(page.slug)}/${sectionId}.md`, `${link.label} · ${s.name}`, link.path, [text]);
+      } else {
+        rootParts.push(`## ${s.name}\n\n${text}`);
+      }
+    }
+
+    if (pageId) {
+      add(`${pageKeyBase(page.slug)}.md`, page.title, siteLinkPath(pageId), rootParts);
+    } else {
+      // Site-wide content (e.g. announcement and footer) has no page of its own.
+      const name = page.slug.replace(/^\/+/, "").replace(/[^a-zA-Z0-9_-]/g, "-");
+      add(`website/site-wide/${name}.md`, page.title, "", rootParts);
+    }
   }
 
   const globalsMap: Record<string, unknown> = {};
   for (const row of globals) globalsMap[row.key] = row.configData;
 
-  const solutionKeys = ["solutions_data", "about_page_data", "partners_registry", "careers_config"];
-  for (const key of solutionKeys) {
-    if (!globalsMap[key]) continue;
-    const body = toMarkdownSection(
-      `Global config: ${key}`,
-      "```json\n" + JSON.stringify(globalsMap[key], null, 2) + "\n```"
-    );
-    files.push({
-      key: `website/globals/${key}.md`,
-      title: key,
-      pageUrl: "/resources",
-      body,
-      source: "website",
-    });
+  const addGlobal = (name: string, linkId: string, value: unknown) => {
+    if (!value) return;
+    const link = getSiteLinkById(linkId)!;
+    add(`website/content/${name}.md`, link.label, link.path, [jsonToMarkdown(value)]);
+  };
+
+  const solutions = asRecord(globalsMap.solutions_data);
+  const solutionGroups: [string, string, string][] = [
+    ["growthPrograms", "programs", "programs"],
+    ["fractionalOperators", "services", "services"],
+    ["systemsOps", "systems", "gtm-ops"],
+  ];
+  for (const [groupKey, itemsKey, pageId] of solutionGroups) {
+    const { [itemsKey]: items, ...rest } = asRecord(solutions[groupKey]);
+    addGlobal(pageId, pageId, rest);
+    for (const [itemId, item] of Object.entries(asRecord(items))) {
+      const linkId = getSiteLinkById(itemId) ? itemId : pageId;
+      addGlobal(`${pageId}-${itemId}`, linkId, item);
+    }
   }
+  const { stories, ...storefrontRest } = asRecord(solutions.storefront);
+  addGlobal("storefront-ecosystem", "storefront-ecosystem", storefrontRest);
+  addGlobal("storefront-testimonials", "storefront-testimonials", stories);
+
+  const about = asRecord(globalsMap.about_page_data);
+  const aboutIds: Record<string, string> = {
+    hero: "about",
+    journey: "about-journey",
+    founder: "about-founder",
+    team: "about-team",
+    clients: "about-clients",
+    philosophy: "about",
+  };
+  for (const [part, value] of Object.entries(about)) {
+    addGlobal(`about-${part}`, aboutIds[part] || "about", value);
+  }
+
+  const partnerIds: Record<string, string> = {
+    "aws-gtm": "partner-aws",
+    "azure-gtm": "partner-azure",
+    "gcp-gtm": "partner-gcp",
+    saasify: "partner-saasify",
+    workspan: "partner-workspan",
+    pronix: "partner-pronix",
+    carahsoft: "partner-carahsoft",
+  };
+  const dossiers = asRecord(globalsMap.partners_registry).dossiers;
+  if (Array.isArray(dossiers)) {
+    for (const dossier of dossiers.map(asRecord)) {
+      const id = String(dossier.id || "");
+      if (!id) continue;
+      const fallback = dossier.category === "cloud-gtm" ? "partners-cloud" : "partners-alliances";
+      addGlobal(`partner-${id}`, partnerIds[id] || fallback, dossier);
+    }
+  }
+
+  addGlobal("careers-culture", "careers", globalsMap.careers_config);
+  addGlobal("home-execution", "home-execution", globalsMap.home_execution_engine);
+  addGlobal("home-solutions", "home-solutions", globalsMap.home_solutions_hub);
+  addGlobal("home-testimonials", "home-testimonials", globalsMap.home_testimonials);
+  addGlobal("home-storefront", "storefront", globalsMap.home_storefront);
+  addGlobal("resource-spotlight", "resources-show", globalsMap.resource_spotlight);
 
   for (const blog of blogs) {
     const paragraphs = Array.isArray(blog.contentParagraphs)
       ? (blog.contentParagraphs as string[]).join("\n\n")
       : "";
-    const body = toMarkdownSection(
-      blog.title,
-      [`URL: /resources?view=blog&article=${blog.slug}`, blog.summary, paragraphs]
-        .filter(Boolean)
-        .join("\n\n")
-    );
-    files.push({
-      key: `website/resources/blog-${blog.slug}.md`,
-      title: blog.title,
-      pageUrl: `/resources?view=blog&article=${blog.slug}`,
-      body,
-      source: "website",
-    });
+    add(`website/resources/blog-${blog.slug}.md`, blog.title, resourcePaths.blog(blog.slug), [
+      blog.summary,
+      paragraphs || htmlToText(blog.htmlContent),
+    ]);
   }
 
   for (const study of caseStudies) {
-    const body = toMarkdownSection(
+    add(
+      `website/resources/case-${study.id}.md`,
       `${study.client} — ${study.title}`,
-      [
-        `URL: /resources?view=case-studies`,
-        study.situation,
-        study.challenge,
-        study.solution,
-        study.benefits,
-      ]
-        .filter(Boolean)
-        .join("\n\n")
+      resourcePaths.caseStudy(study.id),
+      [study.subtitle, study.situation, study.challenge, study.solution, study.benefits, study.quoteText]
     );
-    files.push({
-      key: `website/resources/case-${study.id}.md`,
-      title: study.title,
-      pageUrl: "/resources?view=case-studies",
-      body,
-      source: "website",
-    });
   }
 
-  for (const webinar of webinars) {
-    const body = toMarkdownSection(
-      webinar.title,
-      [`URL: /resources?view=webinars`, webinar.description, `Speaker: ${webinar.speaker}`].join(
-        "\n\n"
-      )
+  for (const episode of episodes) {
+    add(
+      `website/resources/episode-${episode.id}.md`,
+      episode.title,
+      resourcePaths.episode(episode.id, episode.isWebinar),
+      [`${episode.isWebinar ? "Webinar" : "Show episode"} ${episode.episodeNumber} · ${episode.tag} · ${episode.duration}`, episode.description]
     );
-    files.push({
-      key: `website/resources/webinar-${webinar.id}.md`,
-      title: webinar.title,
-      pageUrl: "/resources?view=webinars",
-      body,
-      source: "website",
-    });
+  }
+
+  const episodeVideos = new Set(episodes.map((e) => e.youtubeId));
+  for (const webinar of webinars) {
+    if (episodeVideos.has(webinar.youtubeId)) continue;
+    add(`website/resources/webinar-${webinar.id}.md`, webinar.title, siteLinkPath("resources-webinars"), [
+      webinar.description,
+      `Speaker: ${webinar.speaker}`,
+    ]);
   }
 
   for (const event of events) {
-    const body = toMarkdownSection(
-      event.title,
-      [`URL: /resources?view=events`, event.description, `${event.dateLabel} · ${event.location}`].join(
-        "\n\n"
-      )
-    );
-    files.push({
-      key: `website/resources/event-${event.id}.md`,
-      title: event.title,
-      pageUrl: "/resources?view=events",
-      body,
-      source: "website",
-    });
+    add(`website/resources/event-${event.id}.md`, event.title, siteLinkPath("resources-events"), [
+      event.description,
+      `${event.dateLabel} · ${event.location}`,
+    ]);
   }
 
   for (const item of news) {
-    const body = toMarkdownSection(
-      item.title,
-      [`URL: /resources?view=news`, item.summary].join("\n\n")
-    );
-    files.push({
-      key: `website/resources/news-${item.id}.md`,
-      title: item.title,
-      pageUrl: "/resources?view=news",
-      body,
-      source: "website",
-    });
+    add(`website/resources/news-${item.id}.md`, item.title, resourcePaths.news(item.id), [
+      item.summary,
+      jsonToMarkdown(item.article),
+    ]);
   }
 
   for (const role of careers) {
-    const body = toMarkdownSection(
-      role.fullTitle,
-      [`URL: /careers`, role.cardSummary, role.aboutRole, role.howToApply].join("\n\n")
-    );
-    files.push({
-      key: `website/careers/${role.slug}.md`,
-      title: role.title,
-      pageUrl: "/careers",
-      body,
-      source: "website",
-    });
+    add(`website/careers/${role.slug}.md`, role.fullTitle, resourcePaths.role(role.slug), [
+      `${role.cardLocation} · ${role.workMode}`,
+      role.cardSummary,
+      role.aboutRole,
+      role.howToApply,
+    ]);
   }
-
-  // Always include a static sitemap of deep links for the agent
-  const sitemapBody = toMarkdownSection(
-    "SaaSNova website sitemap for chatbot redirects",
-    SITE_LINKS.map(
-      (l) => `## ${l.label}\nPath: ${l.path}\n${l.summary}\nKeywords: ${l.keywords.join(", ")}`
-    ).join("\n\n")
-  );
-  files.push({
-    key: "website/sitemap-links.md",
-    title: "Website sitemap",
-    pageUrl: "/",
-    body: sitemapBody,
-    source: "website",
-  });
 
   return files.map((f) => ({
     ...f,
@@ -228,7 +330,7 @@ export async function upsertKnowledgeDocumentMeta(
       s3Key: file.key,
       contentType: "text/markdown",
       byteSize: Buffer.byteLength(file.body, "utf8"),
-      pageUrl: file.pageUrl,
+      pageUrl: file.pageUrl || null,
       checksum: checksumMatch?.[1] || null,
       status: "published",
       uploadedBy: uploadedBy || "system",
@@ -237,7 +339,7 @@ export async function upsertKnowledgeDocumentMeta(
     update: {
       title: file.title,
       byteSize: Buffer.byteLength(file.body, "utf8"),
-      pageUrl: file.pageUrl,
+      pageUrl: file.pageUrl || null,
       checksum: checksumMatch?.[1] || null,
       status: "published",
       lastSyncedAt: new Date(),

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useMemo, useState } from "react";
 import CareersHeroSection from "@/components/careers/CareersHeroSection";
 import OpenRolesSection from "@/components/careers/OpenRolesSection";
 import CareersMobile from "@/components/mobile/CareersMobile";
@@ -24,12 +24,23 @@ export default function CareersPageClient({ roles, pageContent }: CareersPageCli
   const handleSectionSelect = useCallback(() => {}, []);
   useSolutionHashNavigation(CAREERS_HASH_IDS, handleSectionSelect);
 
+  const [requestedRoleId, setRequestedRoleId] = useState<string | null>(null);
+  const roleHashes = useMemo(() => roles.map((r) => `role-${r.id.toLowerCase()}`), [roles]);
+  const selectRoleFromHash = useCallback(
+    (hash: string) => {
+      const role = roles.find((r) => `role-${r.id.toLowerCase()}` === hash);
+      if (role) setRequestedRoleId(role.id);
+    },
+    [roles]
+  );
+  useSolutionHashNavigation(roleHashes, selectRoleFromHash, "open-roles");
+
   return (
     <>
-      <CareersMobile roles={roles} pageContent={pageContent} />
+      <CareersMobile key={requestedRoleId || "all"} initialRoleId={requestedRoleId} roles={roles} pageContent={pageContent} />
       <div className="hidden lg:block relative text-slate-900 overflow-x-clip">
         <CareersHeroSection pageContent={pageContent} />
-        <OpenRolesSection roles={roles} pageContent={pageContent} />
+        <OpenRolesSection key={requestedRoleId || "all"} initialRoleId={requestedRoleId} roles={roles} pageContent={pageContent} />
       </div>
     </>
   );

@@ -806,7 +806,9 @@ export default function AdminChatSessionsView({
                     {activeTranscript.endReason && (
                       <span className="text-slate-400">
                         · Ended{" "}
-                        {activeTranscript.endReason === "inactive"
+                        {activeTranscript.endReason === "abandoned"
+                          ? "when the visitor left"
+                          : activeTranscript.endReason === "inactive"
                           ? "after inactivity"
                           : activeTranscript.endReason === "closed"
                             ? "by closing the chat"

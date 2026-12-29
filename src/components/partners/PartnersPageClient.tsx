@@ -312,6 +312,28 @@ function PartnersContent({ pageContent, dossiers, pageCopy }: PartnersPageClient
     }
   }, [searchParams, isAllianceView, dossiers]);
 
+  const cloudQuery = searchParams.get("cloud");
+  useEffect(() => {
+    const cloud = (Object.keys(CLOUD_DOSSIER_KEYS) as CloudType[]).find(
+      (key) => CLOUD_DOSSIER_KEYS[key] === cloudQuery
+    );
+    if (cloud && !isAllianceView) setSelectedCloud(cloud);
+  }, [cloudQuery, isAllianceView]);
+
+  const partnerQuery = searchParams.get("partner");
+  useEffect(() => {
+    if (!isAllianceView || !partnerQuery) return;
+    const timer = window.setTimeout(() => {
+      const desktop = document.getElementById(`alliance-dossier-${partnerQuery}`);
+      const target =
+        desktop && desktop.getClientRects().length > 0
+          ? desktop
+          : document.getElementById("m-alliance-dossier");
+      target?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 200);
+    return () => window.clearTimeout(timer);
+  }, [partnerQuery, isAllianceView]);
+
   const handleOpenDrawer = (partner: PartnerDossier) => {
     setSelectedPartner(partner);
     setDrawerOpen(true);
