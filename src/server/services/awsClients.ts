@@ -6,7 +6,23 @@ import {
   BedrockAgentRuntimeClient,
 } from "@aws-sdk/client-bedrock-agent-runtime";
 
-const region = process.env.AWS_REGION || process.env.AWS_DEFAULT_REGION || "us-east-1";
+const region =
+  process.env.BEDROCK_AWS_REGION ||
+  process.env.AWS_REGION ||
+  process.env.AWS_DEFAULT_REGION ||
+  "us-east-1";
+
+function getAwsClientConfig() {
+  const accessKeyId = process.env.BEDROCK_AWS_ACCESS_KEY_ID?.trim();
+  const secretAccessKey = process.env.BEDROCK_AWS_SECRET_ACCESS_KEY?.trim();
+  if (accessKeyId && secretAccessKey) {
+    return {
+      region,
+      credentials: { accessKeyId, secretAccessKey },
+    };
+  }
+  return { region };
+}
 
 let s3: S3Client | null = null;
 let bedrockAgent: BedrockAgentClient | null = null;
@@ -17,24 +33,42 @@ export function getAwsRegion() {
 }
 
 export function getS3Client() {
-  if (!s3) s3 = new S3Client({ region });
+  if (!s3) s3 = new S3Client(getAwsClientConfig());
   return s3;
 }
 
 export function getBedrockAgentClient() {
-  if (!bedrockAgent) bedrockAgent = new BedrockAgentClient({ region });
+  if (!bedrockAgent) bedrockAgent = new BedrockAgentClient(getAwsClientConfig());
   return bedrockAgent;
 }
 
 export function getBedrockAgentRuntimeClient() {
-  if (!bedrockRuntime) bedrockRuntime = new BedrockAgentRuntimeClient({ region });
+  if (!bedrockRuntime) {
+    bedrockRuntime = new BedrockAgentRuntimeClient(getAwsClientConfig());
+  }
   return bedrockRuntime;
 }
 
-export function isBedrockConfigured() {
+export function isBedrockAgentConfigured() {
   return Boolean(
     process.env.BEDROCK_AGENT_ID && process.env.BEDROCK_AGENT_ALIAS_ID
   );
+}
+
+export function isBedrockKnowledgeBaseConfigured() {
+  return Boolean(process.env.BEDROCK_KNOWLEDGE_BASE_ID);
+}
+
+export function isBedrockConfigured() {
+  return isBedrockAgentConfigured() || isBedrockKnowledgeBaseConfigured();
+}
+
+export function getBedrockModelArn() {
+  if (process.env.BEDROCK_MODEL_ARN) {
+    return process.env.BEDROCK_MODEL_ARN;
+  }
+  const modelId = process.env.BEDROCK_MODEL_ID || "amazon.nova-lite-v1:0";
+  return `arn:aws:bedrock:${region}::foundation-model/${modelId}`;
 }
 
 export function getKnowledgeBucket() {
