@@ -38,8 +38,6 @@ export default function SupportPageClient({
       {/* 1. HERO STAGE */}
       <section
         id="support-hero"
-        data-nav-title="Support & Operations"
-        data-nav-subtitle="Help Desk & Commitments"
         className="relative px-4 sm:px-6 lg:px-8 min-h-[calc(100vh-60px)] sm:min-h-[calc(100vh-62px)] lg:h-[calc(100vh-62px)] flex flex-col justify-center -mt-[60px] sm:-mt-[62px] pt-[86px] sm:pt-[96px] pb-10 sm:pb-12 overflow-hidden scroll-mt-28 lg:scroll-mt-32 select-none"
       >
         <div
@@ -88,8 +86,6 @@ export default function SupportPageClient({
       {/* 2. DIRECT CONTACT & SUBMIT TICKET */}
       <section
         id="support-ticket"
-        data-nav-title="Submit Ticket"
-        data-nav-subtitle="Support Desk & Inquiries"
         className="relative px-4 sm:px-6 lg:px-8 py-16 sm:py-20 max-w-6xl mx-auto scroll-mt-24 lg:scroll-mt-28"
       >
         <div className="pointer-events-none absolute -top-40 left-1/4 w-[540px] h-[540px] rounded-full bg-[#008BF8]/6 blur-[140px]" />

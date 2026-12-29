@@ -629,7 +629,7 @@ function PartnersContent({ pageContent, dossiers, pageCopy }: PartnersPageClient
             id="cloud-cta"
             data-nav-title="Strategy Session"
             data-nav-subtitle="Book Discovery Call"
-            className="relative w-full bg-[#F0F7FF] border-t-2 border-sky-200/90 overflow-hidden"
+            className="relative w-full bg-[#F0F7FF] border-t-2 border-sky-200/90 overflow-hidden scroll-mt-24 lg:scroll-mt-28"
           >
             {/* Prismatic Top Highlight Line */}
             <div className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-transparent via-[#008BF8]/80 via-[#FA0F9C]/80 to-transparent" />
@@ -700,7 +700,7 @@ function PartnersContent({ pageContent, dossiers, pageCopy }: PartnersPageClient
           {/* 1. ALLIANCES HERO STAGE */}
           <section
             id="alliance-hero"
-            data-nav-title="Strategic Alliances"
+            data-nav-title="Alliances Overview"
             data-nav-subtitle="Tools & Delivery Network"
             className="hidden lg:flex relative px-4 sm:px-6 lg:px-8 min-h-[calc(100vh-60px)] sm:min-h-[calc(100vh-62px)] lg:h-[calc(100vh-62px)] flex-col justify-center -mt-[60px] sm:-mt-[62px] pt-[86px] sm:pt-[96px] pb-10 sm:pb-12 overflow-hidden scroll-mt-28 lg:scroll-mt-32 select-none"
           >
@@ -888,7 +888,7 @@ function PartnersContent({ pageContent, dossiers, pageCopy }: PartnersPageClient
             id="alliance-cta"
             data-nav-title="Partner Application"
             data-nav-subtitle="Join Ecosystem"
-            className="relative w-full bg-[#F0F7FF] border-t-2 border-sky-200/90 overflow-hidden py-14 sm:py-16"
+            className="relative w-full bg-[#F0F7FF] border-t-2 border-sky-200/90 overflow-hidden py-14 sm:py-16 scroll-mt-24 lg:scroll-mt-28"
           >
             {/* Prismatic Top Highlight Line */}
             <div className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-transparent via-[#008BF8]/80 via-[#FA0F9C]/80 to-transparent" />

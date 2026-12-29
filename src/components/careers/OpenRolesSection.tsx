@@ -409,7 +409,7 @@ export default function OpenRolesSection({ initialRoleId, roles, pageContent }: 
         id="open-application"
         data-nav-title="Open Application"
         data-nav-subtitle="Join the Team"
-        className="relative w-full bg-[#F0F7FF] border-t-2 border-sky-200/90 overflow-hidden"
+        className="relative w-full bg-[#F0F7FF] border-t-2 border-sky-200/90 overflow-hidden scroll-mt-24 lg:scroll-mt-28"
       >
         {/* Prismatic Top Highlight Line */}
         <div className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-transparent via-[#008BF8]/80 via-[#FA0F9C]/80 to-transparent" />

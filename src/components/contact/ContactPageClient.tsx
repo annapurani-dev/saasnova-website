@@ -40,8 +40,6 @@ function ContactContent({ pageContent }: { pageContent?: WebsitePageContent | nu
       {/* 1. HERO STAGE */}
       <section
         id="contact-hero"
-        data-nav-title="Contact & Booking"
-        data-nav-subtitle="Execution Strategy Session"
         className="relative px-4 sm:px-6 lg:px-8 min-h-[calc(100vh-60px)] sm:min-h-[calc(100vh-62px)] lg:h-[calc(100vh-62px)] flex flex-col justify-center -mt-[60px] sm:-mt-[62px] pt-[86px] sm:pt-[96px] pb-10 sm:pb-12 overflow-hidden scroll-mt-28 lg:scroll-mt-32 select-none"
       >
         <div
@@ -122,8 +120,6 @@ function ContactContent({ pageContent }: { pageContent?: WebsitePageContent | nu
       {/* 3. DIRECT CHANNELS + INQUIRY FORM */}
       <section
         id="send-message"
-        data-nav-title="Send Message"
-        data-nav-subtitle="Inquiry Form"
         className="relative py-12 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto scroll-mt-24 lg:scroll-mt-28"
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">

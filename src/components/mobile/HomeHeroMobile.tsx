@@ -85,8 +85,9 @@ export default function HomeHeroMobile({
 
   return (
     <section
+      id="m-hero"
       aria-label="SaaSNova Overview"
-      className="lg:hidden relative w-full overflow-hidden bg-transparent text-slate-900 pt-4 sm:pt-6"
+      className="lg:hidden relative w-full overflow-hidden bg-transparent text-slate-900 pt-4 sm:pt-6 scroll-mt-24"
     >
       <div className="mx-auto w-full max-w-2xl px-5 sm:px-6 space-y-4">
         <h1 className="text-[2.05rem] min-[390px]:text-[2.2rem] min-[430px]:text-[2.4rem] sm:text-[3rem] font-black tracking-[-0.03em] leading-[1.07] text-slate-900 text-balance">
